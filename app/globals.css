@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-cinzel-decorative), Georgia, serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-gift: var(--font-dosis), var(--font-dm-sans), system-ui, sans-serif;
+
+  --color-christmas-red: #A61919;
+  --color-deep-burgundy: #780B0D;
+  --color-dark-red: #8B1114;
+  --color-christmas-green: #234D39;
+  --color-warm-ivory: #FFF4DF;
+  --color-champagne-gold: #D9B46C;
+  --color-snow-white: #F8FAFC;
+  --color-primary-text: #33251F;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #780B0D;
+    color: #33251F;
+  }
+
+  body {
+    font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+    background-color: #8B1114;
+    color: #33251F;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Full-page deep red velvety background using optimized WebP texture */
+.bg-campaign-page {
+  background-color: #7d0a0a;
+  background-image: url('/assets/campaign/deep-red-velvet-texture.webp');
+  background-repeat: repeat-y;
+  background-position: center top;
+  background-size: 100% auto;
+}
+
+/* Soft bottom-edge alpha feather so hero snow hills merge organically into the velvety crimson body */
+.mask-hero-snow-merge {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 88%,
+    rgba(0, 0, 0, 0.55) 95%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 88%,
+    rgba(0, 0, 0, 0.55) 95%,
+    transparent 100%
+  );
+}
+
+/* Warm champagne-gold tint (#E6C782) for the white Felix Plaza logo */
+.logo-champagne-gold {
+  filter: brightness(0.76) sepia(1) saturate(1.65) brightness(0.92);
+}
+
+/* Warm ivory card with subtle fine-grain paper texture */
+.bg-ivory-paper {
+  background-color: #FFF4DF;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(255, 252, 244, 0.85) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(235, 206, 156, 0.35) 0%, transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(166, 128, 72, 0.022) 0px,
+      rgba(166, 128, 72, 0.022) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* Subtle festive animations */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -12px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(18px, 440px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ornament-sway {
+  0%, 100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+@keyframes fairy-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.animate-snowfall {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.animate-ornament-sway {
+  transform-origin: top center;
+  animation: ornament-sway 7s ease-in-out infinite;
+}
+
+.animate-fairy-twinkle {
+  animation: fairy-twinkle 3.4s ease-in-out infinite;
+}
+
+/* Global viewport snowfall effect using White Snowflake Icon.png */
+@keyframes snowfall-vertical {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  7% {
+    opacity: var(--flake-opacity, 0.4);
+  }
+  92% {
+    opacity: var(--flake-opacity, 0.4);
+  }
+  100% {
+    transform: translate3d(0, 110vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes snowfall-breeze {
+  0% {
+    transform: translate3d(calc(var(--drift-x, 20px) * -0.5), 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--drift-x, 20px) * 0.5), 0, 0);
+  }
+}
+
+@keyframes snowfall-spin {
+  0% {
+    transform: rotate(var(--start-rot, 0deg));
+  }
+  100% {
+    transform: rotate(calc(var(--start-rot, 0deg) + 360deg));
+  }
+}
+
+.snowfall-track {
+  position: absolute;
+  top: 0;
+  will-change: transform, opacity;
+  animation-name: snowfall-vertical;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.snowfall-drift {
+  display: block;
+  will-change: transform;
+  animation-name: snowfall-breeze;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.snowfall-flake-png {
+  display: block;
+  background-image: url('/assets/campaign/white-snowflake-icon.webp');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  will-change: transform;
+  animation-name: snowfall-spin;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.snowfall-dot {
+  display: block;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(248, 250, 252, 0.78) 65%,
+    rgba(248, 250, 252, 0) 100%
+  );
+}
+
+.snowfall-paused .snowfall-track,
+.snowfall-paused .snowfall-drift,
+.snowfall-paused .snowfall-flake-png {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-snowfall,
+  .animate-ornament-sway,
+  .animate-fairy-twinkle,
+  .snowfall-track,
+  .snowfall-drift,
+  .snowfall-flake-png {
+    animation: none !important;
+  }
+
+  .snowfall-layer {
+    display: none !important;
+  }
+}
