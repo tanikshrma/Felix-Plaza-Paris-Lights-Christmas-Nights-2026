@@ -103,7 +103,7 @@ export default function FleaMarketSection() {
                   ease: [0.16, 1, 0.3, 1],
                 }}
               >
-                <div className="group relative mx-auto aspect-[3/2] w-full max-w-[640px] select-none lg:max-w-none">
+                <div className="@container group relative mx-auto aspect-[3/2] w-full max-w-[640px] select-none lg:max-w-none">
                   {/* Layer 1: Realistic Christmas Flea Market Photograph inside Featured Experience frame cutout */}
                   <div className="absolute top-[7%] right-[5%] bottom-[21%] left-[5%] z-0 overflow-hidden rounded-[7px] bg-[#4E0A0C]">
                     {imageError ? (
@@ -144,24 +144,25 @@ export default function FleaMarketSection() {
                   />
 
                   {/* Layer 3: Caption centered inside the frame's dark red ribbon bar */}
-                  <div className="absolute top-[78.2%] right-[15.5%] bottom-[6.8%] left-[15.5%] z-20 flex items-center justify-between gap-2 px-1 sm:px-3">
+                  <div className="absolute top-[78%] right-[14%] bottom-[6.8%] left-[14%] z-20 flex items-center justify-between gap-[1.8cqw] px-[1.5cqw]">
                     <Gift
-                      className="h-4 w-4 shrink-0 text-[#E5C17B] sm:h-5 sm:w-5"
+                      className="h-[3.6cqw] w-[3.6cqw] max-h-5 max-w-5 shrink-0 text-[#E5C17B]"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
 
-                    <div className="min-w-0 text-center">
-                      <p className="font-sans text-[8.5px] leading-none font-semibold tracking-[0.18em] text-[#E6C37E] uppercase sm:text-[10px]">
+                    <div className="min-w-0 flex-1 text-center">
+                      <p className="font-sans text-[2cqw] leading-none font-semibold tracking-[0.16em] text-[#E6C37E] uppercase @md:text-[1.65cqw] @md:tracking-[0.18em]">
                         {FLEA_MARKET_CONFIG.secondaryHeading}
                       </p>
-                      <p className="font-display mt-0.5 truncate text-[13px] leading-tight font-bold tracking-[0.03em] text-[#FFF4DF] sm:text-[16.5px] xl:text-[18px]">
-                        The Christmas Flea Market
+                      <p className="font-display mt-[0.4cqw] text-[3.1cqw] leading-[1.12] font-bold tracking-[0.02em] text-[#FFF4DF] @md:text-[2.65cqw] @md:leading-tight @md:whitespace-nowrap">
+                        <span className="inline-block">The Christmas</span>{' '}
+                        <span className="inline-block">Flea Market</span>
                       </p>
                     </div>
 
                     <Snowflake
-                      className="h-4 w-4 shrink-0 text-[#E5C17B] sm:h-5 sm:w-5"
+                      className="h-[3.6cqw] w-[3.6cqw] max-h-5 max-w-5 shrink-0 text-[#E5C17B]"
                       strokeWidth={1.65}
                       aria-hidden="true"
                     />
