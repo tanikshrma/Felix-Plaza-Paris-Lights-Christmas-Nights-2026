@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import { motion } from 'motion/react';
-import { TreePine, Store, Gift, Snowflake } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { TreePine, Gift, Snowflake } from 'lucide-react';
 import {
   FLEA_MARKET_CONFIG,
   FLEA_MARKET_WEEKENDS,
+  CARNIVAL_CATEGORY_SLIDES,
   type FleaMarketWeekend,
 } from '@/lib/campaign-data';
 import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
@@ -59,7 +60,19 @@ function getWeekendStatus(
 
 export default function FleaMarketSection() {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const [imageError, setImageError] = useState(false);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+
+  // Auto-cycle left showcase image smoothly across Apparel, Footwear, Home Decor, and Food
+  useEffect(() => {
+    if (isCarouselPaused || prefersReducedMotion) return;
+    const timer = window.setInterval(() => {
+      setActiveSlideIndex(
+        (prev) => (prev + 1) % CARNIVAL_CATEGORY_SLIDES.length
+      );
+    }, 3600);
+    return () => window.clearInterval(timer);
+  }, [isCarouselPaused, prefersReducedMotion]);
 
   // Compute current Asia/Kolkata date strictly on the client to guarantee
   // zero hydration mismatches across server/client timezones and midnight rollovers.
@@ -81,18 +94,19 @@ export default function FleaMarketSection() {
 
   const revealInitial = prefersReducedMotion ? false : { opacity: 0, y: 18 };
   const revealAnimate = { opacity: 1, y: 0 };
+  const activeSlide = CARNIVAL_CATEGORY_SLIDES[activeSlideIndex];
 
   return (
     <section
-      id="christmas-flea-market"
-      aria-labelledby="flea-market-heading"
+      id="christmas-carnival"
+      aria-labelledby="christmas-carnival-heading"
       className="relative z-20 overflow-x-clip pt-6 pb-2 sm:pt-8 sm:pb-3 lg:pt-10 lg:pb-4"
     >
       {/* Main Centered Container matching page rhythm */}
       <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        {/* Two-Column Desktop Split: Sticky Left Photograph + Scrollable Right Content */}
+        {/* Two-Column Desktop Split: Sticky Left Auto-Scrolling Photograph + Scrollable Right Content */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10 xl:gap-12">
-          {/* Left Column: Pinned (Sticky) Christmas Flea Market Photograph on Desktop */}
+          {/* Left Column: Pinned (Sticky) Auto-Scrolling Christmas Carnival Category Showcase */}
           <div className="lg:col-span-6">
             <div className="lg:sticky lg:top-24">
               <motion.div
@@ -105,35 +119,48 @@ export default function FleaMarketSection() {
                   ease: [0.16, 1, 0.3, 1],
                 }}
               >
-                <div className="@container group relative mx-auto aspect-[3/2] w-full max-w-[640px] select-none lg:max-w-none">
-                  {/* Layer 1: Realistic Christmas Flea Market Photograph inside Featured Experience frame cutout */}
+                <div
+                  onMouseEnter={() => setIsCarouselPaused(true)}
+                  onMouseLeave={() => setIsCarouselPaused(false)}
+                  onFocus={() => setIsCarouselPaused(true)}
+                  onBlur={() => setIsCarouselPaused(false)}
+                  className="@container group relative mx-auto aspect-[3/2] w-full max-w-[640px] select-none lg:max-w-none"
+                >
+                  {/* Layer 1: Auto-Scrolling Category Photographs inside Scalloped Frame cutout */}
                   <div className="absolute top-[7%] right-[5%] bottom-[21%] left-[5%] z-0 overflow-hidden rounded-[7px] bg-[#4E0A0C]">
-                    {imageError ? (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#4A080A] px-6 text-center text-[#FFF4DF]">
-                        <Store
-                          className="h-9 w-9 text-[#E6C782]"
-                          strokeWidth={1.6}
-                          aria-hidden="true"
-                        />
-                        <p className="font-display text-lg font-bold tracking-[0.04em] text-[#E6C782]">
-                          {FLEA_MARKET_CONFIG.heading}
-                        </p>
-                      </div>
-                    ) : (
-                      <Image
-                        src={FLEA_MARKET_CONFIG.image}
-                        alt={FLEA_MARKET_CONFIG.imageAlt}
-                        fill
-                        loading="lazy"
-                        sizes="(max-width: 1024px) 94vw, 600px"
-                        referrerPolicy="no-referrer"
-                        onError={() => setImageError(true)}
-                        className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.025]"
-                      />
-                    )}
+                    <div
+                      className={`flex h-full w-full ${
+                        prefersReducedMotion
+                          ? ''
+                          : 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                      }`}
+                      style={{
+                        transform:
+                          activeSlideIndex === 0
+                            ? 'translate3d(0, 0, 0)'
+                            : `translate3d(-${activeSlideIndex * 100}%, 0, 0)`,
+                      }}
+                    >
+                      {CARNIVAL_CATEGORY_SLIDES.map((slide) => (
+                        <div
+                          key={slide.id}
+                          className="relative h-full w-full shrink-0"
+                        >
+                          <Image
+                            src={slide.image}
+                            alt={slide.alt}
+                            fill
+                            loading="lazy"
+                            sizes="(max-width: 1024px) 94vw, 600px"
+                            referrerPolicy="no-referrer"
+                            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
-                  {/* Layer 2: Featured Experience Scalloped Holiday Frame with Candy Canes PNG Overlay */}
+                  {/* Layer 2: Scalloped Holiday Frame with Candy Canes PNG Overlay */}
                   <Image
                     src="/assets/campaign/Scalloped Holiday Frame with Candy Canes.png"
                     alt=""
@@ -145,7 +172,7 @@ export default function FleaMarketSection() {
                     className="pointer-events-none z-10 object-fill"
                   />
 
-                  {/* Layer 3: Caption centered inside the frame's dark red ribbon bar */}
+                  {/* Layer 3: Dynamic Category Title centered inside the frame's dark red ribbon bar */}
                   <div className="absolute top-[78%] right-[14%] bottom-[6.8%] left-[14%] z-20 flex items-center justify-between gap-[1.8cqw] px-[1.5cqw]">
                     <Gift
                       className="h-[3.6cqw] w-[3.6cqw] max-h-5 max-w-5 shrink-0 text-[#E5C17B]"
@@ -153,13 +180,32 @@ export default function FleaMarketSection() {
                       aria-hidden="true"
                     />
 
-                    <div className="min-w-0 flex-1 text-center">
-                      <p className="font-sans text-[2cqw] leading-none font-semibold tracking-[0.16em] text-[#E6C37E] uppercase @md:text-[1.65cqw] @md:tracking-[0.18em]">
-                        {FLEA_MARKET_CONFIG.secondaryHeading}
-                      </p>
-                      <p className="font-display mt-[0.4cqw] text-[3.1cqw] leading-[1.12] font-bold tracking-[0.02em] text-[#FFF4DF] @md:text-[2.65cqw] @md:leading-tight @md:whitespace-nowrap">
-                        <span className="inline-block">The Christmas</span>{' '}
-                        <span className="inline-block">Flea Market</span>
+                    <div className="flex min-w-0 flex-1 flex-col items-center justify-center overflow-hidden text-center">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.p
+                          key={activeSlide.id}
+                          initial={
+                            prefersReducedMotion
+                              ? false
+                              : { opacity: 0, y: 4 }
+                          }
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={
+                            prefersReducedMotion
+                              ? undefined
+                              : { opacity: 0, y: -4 }
+                          }
+                          transition={{
+                            duration: prefersReducedMotion ? 0 : 0.25,
+                            ease: 'easeOut',
+                          }}
+                          className="font-display text-[3.1cqw] leading-[1.05] font-bold tracking-[0.06em] whitespace-nowrap text-[#FFF4DF] uppercase @md:text-[2.75cqw]"
+                        >
+                          {activeSlide.category}
+                        </motion.p>
+                      </AnimatePresence>
+                      <p className="mt-[0.55cqw] font-sans text-[1.95cqw] leading-none font-semibold tracking-[0.12em] whitespace-nowrap text-[#E6C37E] uppercase @md:text-[1.6cqw] @md:tracking-[0.14em]">
+                        {FLEA_MARKET_CONFIG.supportingText}
                       </p>
                     </div>
 
@@ -195,19 +241,20 @@ export default function FleaMarketSection() {
 
               {/* Main Decorative Serif Heading */}
               <h2
-                id="flea-market-heading"
-                className="font-display mt-2.5 text-center text-[24px] leading-[1.18] font-bold tracking-[0.04em] text-balance text-[#FFF4DF] uppercase sm:text-[32px] lg:text-left xl:text-[36px]"
+                id="christmas-carnival-heading"
+                className="font-display mt-2.5 text-center text-[24px] leading-[1.16] font-bold tracking-[0.04em] text-[#FFF4DF] uppercase sm:text-[32px] lg:text-left xl:text-[36px]"
               >
-                {FLEA_MARKET_CONFIG.heading}
+                <span className="block">{FLEA_MARKET_CONFIG.headingLine1}</span>
+                <span className="block">{FLEA_MARKET_CONFIG.headingLine2}</span>
               </h2>
 
-              {/* Subtitle */}
+              {/* Description */}
               <p className="mx-auto mt-3 max-w-[540px] text-center font-sans text-[14.5px] leading-relaxed text-[#FFF4DF]/90 sm:text-[16px] lg:mx-0 lg:text-left">
                 {FLEA_MARKET_CONFIG.subtitle}
               </p>
             </motion.div>
 
-            {/* Four Festive Weekends Schedule Block */}
+            {/* Two Festive Weekends Schedule Block */}
             <motion.div
               initial={revealInitial}
               animate={prefersReducedMotion ? revealAnimate : undefined}
@@ -232,11 +279,11 @@ export default function FleaMarketSection() {
                 </h3>
               </div>
 
-              {/* 3-Card Official Flea Market Schedule Grid */}
+              {/* 2-Card Official Christmas Carnival Schedule Grid */}
               <div
                 role="list"
-                aria-label="Christmas Flea Market weekend schedules"
-                className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:gap-4"
+                aria-label="Christmas Carnival weekend schedules"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
               >
                 {scheduleWithStatus.map(({ weekend, status }) => {
                   const isCompleted = status === 'completed';

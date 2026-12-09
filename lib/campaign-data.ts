@@ -6,6 +6,11 @@ import santasFestiveDogImg from '@/src/assets/images/Santa’s Festive Dog Holid
 import festiveSantaFamilyImg from '@/src/assets/images/Festive Mall Santa Family Portrait.png';
 import childSantaLetterImg from '@/src/assets/images/Child Writing a Dear Santa Letter.png';
 import mallMagicImg from '@/src/assets/images/Mall Magic_ A Festive Christmas Performance.png';
+import christmasCarnivalImg from '@/src/assets/images/christmas_carnival_plaza_1796813810122.jpg';
+import carnivalApparelImg from '@/src/assets/images/indian_carnival_apparel_1796815754439.jpg';
+import carnivalFootwearImg from '@/src/assets/images/indian_carnival_footwear_1796815755988.jpg';
+import carnivalHomeDecorImg from '@/src/assets/images/indian_carnival_decor_1796815754845.jpg';
+import carnivalFoodImg from '@/src/assets/images/indian_carnival_food_1796815755687.jpg';
 
 export interface FestiveHighlight {
   id: string;
@@ -163,57 +168,82 @@ export interface FleaMarketWeekend {
   endDate: string;
 }
 
+export interface CarnivalCategorySlide {
+  id: string;
+  category: string;
+  image: StaticImageData;
+  alt: string;
+}
+
+export const CARNIVAL_CATEGORY_SLIDES: CarnivalCategorySlide[] = [
+  {
+    id: 'apparel',
+    category: 'Apparel',
+    image: carnivalApparelImg,
+    alt: 'Smiling Indian shoppers browsing winter sweaters, knitted cardigans, and festive shawls at a wooden Christmas carnival apparel stall under warm golden fairy lights',
+  },
+  {
+    id: 'footwear',
+    category: 'Footwear',
+    image: carnivalFootwearImg,
+    alt: 'Young Indian shoppers exploring leather boots and embroidered juttis with a smiling Indian vendor at a festive Christmas carnival footwear stall',
+  },
+  {
+    id: 'home-decor',
+    category: 'Home Decor',
+    image: carnivalHomeDecorImg,
+    alt: 'Happy Indian family admiring brass lanterns, hand-painted Christmas ornaments, candles, and wreaths at a Christmas carnival home decor stall',
+  },
+  {
+    id: 'food',
+    category: 'Food',
+    image: carnivalFoodImg,
+    alt: 'Indian families and friends enjoying hot chocolate, churros, and festive winter treats served by an Indian chef at an outdoor Christmas carnival food stall',
+  },
+];
+
 export const FLEA_MARKET_CONFIG = {
-  eyebrow: 'SHOP • EXPLORE • CELEBRATE',
-  heading: 'THE CHRISTMAS FLEA MARKET',
+  eyebrow: 'Enjoy Fun Rides & Activities',
+  heading: 'THE CHRISTMAS CARNIVAL',
+  headingLine1: 'THE CHRISTMAS',
+  headingLine2: 'CARNIVAL',
   subtitle:
-    'Discover festive finds, unique gifts and a little Christmas magic.',
-  secondaryHeading: 'THREE FESTIVE WEEKENDS',
+    'Discover festive shopping, delicious food, exciting rides and joyful Christmas activities at Felix Plaza.',
+  categories: ['Apparel', 'Footwear', 'Home Decor', 'Food'],
+  supportingText: 'Enjoy Fun Rides & Activities',
+  secondaryHeading: 'TWO FESTIVE WEEKENDS',
   location: 'Outdoor Area, Felix Plaza, Sector 82A, Gurugram.',
-  ctaLabel: 'EXPLORE THE FESTIVE MARKET',
-  image: '/assets/campaign/christmas-flea-market.webp',
+  ctaLabel: 'EXPLORE THE CHRISTMAS CARNIVAL',
+  image: christmasCarnivalImg,
   imageAlt:
-    'Outdoor Christmas flea market at twilight with rustic wooden festive stalls, evergreen garlands, warm golden fairy lights, artisan holiday gifts, and families strolling beneath a glowing Christmas tree',
+    'Outdoor Christmas carnival at twilight featuring festive shopping and food stalls, a glowing decorated Christmas tree with warm golden fairy lights, carnival rides, festive gifts, and families enjoying holiday entertainment',
 } as const;
 
 export const FLEA_MARKET_WEEKENDS: FleaMarketWeekend[] = [
   {
-    id: 'weekend-01',
-    weekendNumber: 'Weekend 01',
-    startDay: '4',
-    startOrdinal: 'th',
-    endDay: '6',
-    endOrdinal: 'th',
-    dateRangeLabel: '4th – 6th',
-    monthYear: 'December 2026',
-    days: 'Friday – Sunday',
-    startDate: '2026-12-04',
-    endDate: '2026-12-06',
-  },
-  {
     id: 'weekend-03',
     weekendNumber: 'Weekend 03',
-    startDay: '18',
+    startDay: '19',
     startOrdinal: 'th',
     endDay: '20',
     endOrdinal: 'th',
-    dateRangeLabel: '18th – 20th',
+    dateRangeLabel: '19th – 20th',
     monthYear: 'December 2026',
-    days: 'Friday – Sunday',
-    startDate: '2026-12-18',
+    days: 'Saturday – Sunday',
+    startDate: '2026-12-19',
     endDate: '2026-12-20',
   },
   {
     id: 'weekend-04',
     weekendNumber: 'Weekend 04',
-    startDay: '25',
+    startDay: '24',
     startOrdinal: 'th',
     endDay: '27',
     endOrdinal: 'th',
-    dateRangeLabel: '25th – 27th',
+    dateRangeLabel: '24th – 27th',
     monthYear: 'December 2026',
-    days: 'Friday – Sunday',
-    startDate: '2026-12-25',
+    days: 'Thursday – Sunday',
+    startDate: '2026-12-24',
     endDate: '2026-12-27',
   },
 ];
