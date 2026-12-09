@@ -69,7 +69,7 @@ export default function RegistrationCard() {
     status: 'idle',
   });
 
-  const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
+  const idempotencyKeyRef = useRef<string>('');
   const inFlightRef = useRef<boolean>(false);
   const guestsContainerRef = useRef<HTMLDivElement>(null);
   const interestedContainerRef = useRef<HTMLDivElement>(null);
@@ -221,6 +221,10 @@ export default function RegistrationCard() {
     inFlightRef.current = true;
     setSubmission({ status: 'submitting' });
 
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current = generateIdempotencyKey();
+    }
+
     try {
       const res = await fetch('/api/registrations', {
         method: 'POST',
@@ -313,46 +317,52 @@ export default function RegistrationCard() {
   return (
     <motion.section
       aria-labelledby="registration-heading"
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
       animate={prefersReducedMotion ? { opacity: 1, y: 0 } : undefined}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{
-        duration: prefersReducedMotion ? 0 : 0.55,
+        duration: prefersReducedMotion ? 0 : 0.6,
+        delay: prefersReducedMotion ? 0 : 0.06,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="bg-ivory-paper relative flex h-full flex-col overflow-visible rounded-[7px] border border-[#D9B46C]/75"
+      className="bg-ivory-paper relative flex h-full flex-col overflow-visible rounded-[7px] border border-[#D9B46C]/85"
     >
       {/* Top Form Area */}
-      <div className="relative z-20 px-6 pt-7 pb-3 sm:px-9 sm:pt-8 sm:pb-4">
-        {/* Complimentary Entry Pass Header Badge */}
-        <div className="flex justify-center">
-          <div className="inline-flex items-center gap-2 rounded-[7px] border border-[#DFC18A] bg-[#F8E7C5]/90 px-4 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#780B0D] uppercase">
-            <Gift className="h-3.5 w-3.5 text-[#8B1114]" aria-hidden="true" />
-            <span>COMPLIMENTARY ENTRY PASS</span>
+      <div className="relative z-20 px-5 pt-6 pb-3 sm:px-8 sm:pt-7 sm:pb-4">
+        {/* Centered Header Inside Ivory Parchment Card */}
+        <div className="text-center">
+          <div className="flex justify-center">
+            <span className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#D9B46C]/90 bg-[#F9EBCC] px-3.5 py-1.5 font-sans text-[10.5px] font-bold tracking-[0.16em] text-[#780B0D] uppercase sm:text-[11px]">
+              <Gift
+                className="h-3.5 w-3.5 shrink-0 text-[#8B1114]"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <span>COMPLIMENTARY ENTRY PASS</span>
+            </span>
           </div>
-        </div>
 
-        {/* Heading & Intro */}
-        <h2
-          id="registration-heading"
-          className="font-display mt-3.5 text-center text-[24px] leading-tight font-bold tracking-[0.05em] text-[#780B0D] uppercase sm:text-[29px]"
-        >
-          RESERVE YOUR PLACE
-        </h2>
-        <p className="mx-auto mt-2 max-w-[420px] text-center text-[13.5px] leading-relaxed text-[#4E3B31] sm:text-[14px]">
-          Join us for a magical Christmas experience filled with joy, music, and
-          festive activities for the whole family.
-        </p>
+          <h2
+            id="registration-heading"
+            className="font-display mt-3.5 text-center text-[25px] leading-[1.16] font-bold tracking-[0.04em] text-[#780B0D] uppercase sm:text-[31px]"
+          >
+            RESERVE YOUR PLACE
+          </h2>
 
-        {/* Thin Decorative Golden Divider */}
-        <div
-          aria-hidden="true"
-          className="mx-auto my-4 flex items-center justify-center gap-3"
-        >
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D9B46C]/70 to-[#D9B46C]" />
-          <span className="h-1.5 w-1.5 rotate-45 bg-[#D9B46C]" />
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D9B46C]/70 to-[#D9B46C]" />
+          <p className="mx-auto mt-2.5 max-w-[430px] text-center font-sans text-[13.5px] leading-relaxed text-[#5A4439] sm:text-[14.5px]">
+            Join us for a magical Christmas experience filled with joy, music,
+            and festive activities for the whole family.
+          </p>
+
+          <div
+            aria-hidden="true"
+            className="mx-auto my-5 flex max-w-[500px] items-center gap-3"
+          >
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D9B46C]/85" />
+            <span className="h-2 w-2 rotate-45 bg-[#D9B46C]" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D9B46C]/85" />
+          </div>
         </div>
 
         {/* Verified Pass Confirmation State (only shown after verified server 200/201) */}

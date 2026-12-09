@@ -52,7 +52,7 @@ export default function FestiveHighlights() {
         delay: prefersReducedMotion ? 0 : 0.14,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="bg-ivory-paper flex flex-1 flex-col rounded-[7px] border border-[#D9B46C]/75 px-4 py-5 sm:px-7 sm:py-7"
+      className="bg-ivory-paper flex flex-col rounded-[7px] border border-[#D9B46C]/75 px-4 py-5 sm:px-7 sm:py-7"
     >
       {/* Header: left-aligned on mobile, centered on tablet/desktop */}
       <div className="text-left sm:text-center">
@@ -79,7 +79,7 @@ export default function FestiveHighlights() {
       </div>
 
       {/* 2x2 Equal-Height Highlights Grid (2 cards per row on mobile & desktop) */}
-      <div className="mt-4 grid flex-1 grid-cols-2 gap-2.5 sm:mt-5 sm:gap-4">
+      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-4">
         {FESTIVE_HIGHLIGHTS.map((item) => (
           <article
             key={item.id}

@@ -23,6 +23,7 @@ import {
   CHRISTMAS_EXPERIENCES,
   type ChristmasExperience,
 } from '@/lib/campaign-data';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
 function subscribeResize(callback: () => void) {
   window.addEventListener('resize', callback);
@@ -33,16 +34,6 @@ function getVisibleCountSnapshot(): number {
   const width = window.innerWidth;
   if (width >= 640) return 2;
   return 1;
-}
-
-function subscribeReducedMotion(callback: () => void) {
-  const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-  mql.addEventListener('change', callback);
-  return () => mql.removeEventListener('change', callback);
-}
-
-function getReducedMotionSnapshot(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 export default function ExperiencesCarousel() {
@@ -58,11 +49,7 @@ export default function ExperiencesCarousel() {
     () => 2
   );
 
-  const prefersReducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    () => false
-  );
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
@@ -173,7 +160,10 @@ export default function ExperiencesCarousel() {
                 : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
             }`}
             style={{
-              transform: `translate3d(-${translatePercent}%, 0, 0)`,
+              transform:
+                translatePercent === 0
+                  ? 'translate3d(0, 0, 0)'
+                  : `translate3d(-${translatePercent}%, 0, 0)`,
             }}
           >
             {CHRISTMAS_EXPERIENCES.map((exp) => (
@@ -182,9 +172,18 @@ export default function ExperiencesCarousel() {
                 style={{ width: `${slideWidthPercent}%` }}
                 className="shrink-0 px-1 pb-1 sm:px-2.5 sm:pb-6"
               >
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`View details for ${exp.title}`}
                   onClick={() => setSelectedExp(exp)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setSelectedExp(exp);
+                    }
+                  }}
                   className="group block w-full cursor-pointer text-left focus-visible:outline-none"
                 >
                   <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1">
@@ -240,7 +239,7 @@ export default function ExperiencesCarousel() {
                       </div>
                     </div>
                   </div>
-                </button>
+                </div>
               </div>
             ))}
           </div>

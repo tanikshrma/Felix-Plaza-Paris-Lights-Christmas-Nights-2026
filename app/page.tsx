@@ -29,16 +29,18 @@ export default function HomePage() {
             id="register"
             className="mx-auto w-full max-w-[1280px] px-4 pt-7 pb-2 sm:px-6 sm:pt-9 lg:px-8 lg:pt-10"
           >
-            <div className="grid grid-cols-1 items-stretch gap-7 lg:grid-cols-2 lg:gap-8">
-              {/* Left Column (50%): Registration Card */}
-              <div className="flex flex-col">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10 xl:gap-12">
+              {/* Left Column on Desktop (first on Mobile): Reserve Your Place Form */}
+              <div className="order-1 flex flex-col lg:order-1 lg:col-span-6">
                 <RegistrationCard />
               </div>
 
-              {/* Right Column (50%): Featured Experience + Festive Highlights */}
-              <div className="flex flex-col gap-6 lg:gap-7">
-                <FeaturedExperienceCard />
-                <FestiveHighlights />
+              {/* Right Column on Desktop (sticky): Featured Experience + Festive Highlights */}
+              <div className="order-2 lg:order-2 lg:col-span-6">
+                <div className="flex flex-col gap-6 lg:sticky lg:top-8 lg:gap-7">
+                  <FeaturedExperienceCard />
+                  <FestiveHighlights />
+                </div>
               </div>
             </div>
           </div>

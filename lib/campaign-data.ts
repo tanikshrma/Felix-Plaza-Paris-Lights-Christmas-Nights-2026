@@ -34,7 +34,7 @@ export const EVENT_CONFIG = {
   venueFull: 'Felix Plaza, NH-48, Gurugram, Haryana',
   timings: '11:00 AM – 10:00 PM Daily',
   privacyContactEmail:
-    process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL || 'events@felixplaza.in',
+    process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL || 'info.desk@felixrealty.com',
   privacyNotice:
     'Your contact details are used solely to issue and coordinate your complimentary Felix Plaza Christmas entry pass and event schedule reminders. We never sell your personal information to third parties.',
 } as const;
@@ -168,7 +168,7 @@ export const FLEA_MARKET_CONFIG = {
   heading: 'THE CHRISTMAS FLEA MARKET',
   subtitle:
     'Discover festive finds, unique gifts and a little Christmas magic.',
-  secondaryHeading: 'FOUR FESTIVE WEEKENDS',
+  secondaryHeading: 'THREE FESTIVE WEEKENDS',
   location: 'Outdoor Area, Felix Plaza, Sector 82A, Gurugram.',
   ctaLabel: 'EXPLORE THE FESTIVE MARKET',
   image: '/assets/campaign/christmas-flea-market.webp',
@@ -189,19 +189,6 @@ export const FLEA_MARKET_WEEKENDS: FleaMarketWeekend[] = [
     days: 'Friday – Sunday',
     startDate: '2026-12-04',
     endDate: '2026-12-06',
-  },
-  {
-    id: 'weekend-02',
-    weekendNumber: 'Weekend 02',
-    startDay: '11',
-    startOrdinal: 'th',
-    endDay: '13',
-    endOrdinal: 'th',
-    dateRangeLabel: '11th – 13th',
-    monthYear: 'December 2026',
-    days: 'Friday – Sunday',
-    startDate: '2026-12-11',
-    endDate: '2026-12-13',
   },
   {
     id: 'weekend-03',

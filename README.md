@@ -111,7 +111,7 @@ Configure these in `.env.local` locally and in **Vercel Project Settings → Env
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Public | Canonical production origin (e.g. `https://christmas.felixplaza.in`). Falls back to `VERCEL_PROJECT_PRODUCTION_URL` on Vercel. |
 | `REGISTRATION_API_URL` | Required for live passes | Server-only | Public `https://` CRM or webhook endpoint that stores registrations and returns confirmation JSON. |
 | `REGISTRATION_API_TOKEN` | Optional | Server-only | Bearer token sent in the `Authorization` header to `REGISTRATION_API_URL`. Never prefix with `NEXT_PUBLIC_`. |
-| `NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL` | Optional | Public | Contact email displayed inside the registration privacy notice (defaults to `events@felixplaza.in`). |
+| `NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL` | Optional | Public | Contact email displayed inside the registration privacy notice (defaults to `info.desk@felixrealty.com`). |
 
 ### Registration Webhook Contract (`REGISTRATION_API_URL`)
 

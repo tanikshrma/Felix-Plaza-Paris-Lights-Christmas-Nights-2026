@@ -232,11 +232,11 @@ export default function FleaMarketSection() {
                 </h3>
               </div>
 
-              {/* 2x2 Official Flea Market Schedule Grid */}
+              {/* 3-Card Official Flea Market Schedule Grid */}
               <div
                 role="list"
                 aria-label="Christmas Flea Market weekend schedules"
-                className="grid grid-cols-2 gap-3 sm:gap-4"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:gap-4"
               >
                 {scheduleWithStatus.map(({ weekend, status }) => {
                   const isCompleted = status === 'completed';
@@ -248,7 +248,7 @@ export default function FleaMarketSection() {
                       key={weekend.id}
                       role="listitem"
                       aria-label={`${weekend.weekendNumber}, ${weekend.dateRangeLabel} ${weekend.monthYear}, ${weekend.days}${status ? `, ${STATUS_LABELS[status]}` : ''}`}
-                      className={`bg-ivory-paper relative flex flex-col justify-between rounded-[7px] border p-3 transition-colors duration-200 min-[360px]:p-3.5 sm:p-5 ${
+                      className={`bg-ivory-paper relative flex flex-col justify-between rounded-[7px] border p-4 transition-colors duration-200 sm:p-4 xl:p-4.5 ${
                         isCompleted
                           ? 'border-[#D9B46C]/45 opacity-70'
                           : isLive
@@ -262,7 +262,7 @@ export default function FleaMarketSection() {
                       {(isLive || isHighlighted) && (
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-3.5 top-0 h-[2.5px] rounded-b sm:inset-x-5 ${
+                          className={`pointer-events-none absolute inset-x-4 top-0 h-[2.5px] rounded-b ${
                             isLive ? 'bg-[#8B1114]' : 'bg-[#8B1114]/70'
                           }`}
                         />
@@ -270,12 +270,12 @@ export default function FleaMarketSection() {
 
                       {/* Top Row: Weekend Number (Dark Green) & Dynamic IST Status */}
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                        <span className="font-sans text-[10px] font-bold tracking-[0.12em] text-[#234D39] uppercase sm:text-[11px]">
+                        <span className="font-sans text-[10.5px] font-bold tracking-[0.11em] text-[#234D39] uppercase">
                           {weekend.weekendNumber}
                         </span>
 
                         <span
-                          className={`min-h-[15px] font-sans text-[10px] tracking-[0.04em] sm:text-[11px] ${
+                          className={`min-h-[15px] font-sans text-[10px] tracking-[0.03em] sm:text-[10.5px] ${
                             status === null
                               ? 'opacity-0'
                               : isLive
@@ -293,27 +293,27 @@ export default function FleaMarketSection() {
 
                       {/* Large Date Range in Burgundy */}
                       <p
-                        className={`font-display mt-2.5 text-[13px] leading-tight font-bold tracking-[0.01em] whitespace-nowrap tabular-nums min-[360px]:text-[15px] sm:mt-3.5 sm:text-[21px] xl:text-[22px] ${
+                        className={`font-display mt-3 text-[18px] leading-tight font-bold tracking-[0.01em] whitespace-nowrap tabular-nums sm:text-[16.5px] md:text-[18px] lg:text-[16.5px] xl:text-[19px] ${
                           isCompleted ? 'text-[#780B0D]/75' : 'text-[#780B0D]'
                         }`}
                       >
                         <span>{weekend.startDay}</span>
-                        <sup className="relative -top-[0.38em] ml-0.5 text-[9.5px] font-bold sm:text-[12px]">
+                        <sup className="relative -top-[0.38em] ml-0.5 text-[10.5px] font-bold sm:text-[10.5px]">
                           {weekend.startOrdinal}
                         </sup>
-                        <span className="mx-1 sm:mx-1.5">–</span>
+                        <span className="mx-1">–</span>
                         <span>{weekend.endDay}</span>
-                        <sup className="relative -top-[0.38em] ml-0.5 text-[9.5px] font-bold sm:text-[12px]">
+                        <sup className="relative -top-[0.38em] ml-0.5 text-[10.5px] font-bold sm:text-[10.5px]">
                           {weekend.endOrdinal}
                         </sup>
                       </p>
 
                       {/* Month / Year & Day Range */}
-                      <div className="mt-2 border-t border-[#E4CCA3]/80 pt-2 sm:mt-3 sm:pt-2.5">
-                        <p className="font-sans text-[11.5px] font-semibold text-[#33251F] sm:text-[13.5px]">
+                      <div className="mt-2.5 border-t border-[#E4CCA3]/80 pt-2 sm:mt-3 sm:pt-2.5">
+                        <p className="font-sans text-[12.5px] font-semibold text-[#33251F] sm:text-[12.5px] xl:text-[13px]">
                           {weekend.monthYear}
                         </p>
-                        <p className="mt-0.5 font-sans text-[10.5px] font-medium text-[#234D39] sm:text-[12px]">
+                        <p className="mt-0.5 font-sans text-[11px] font-medium text-[#234D39] sm:text-[11px] xl:text-[11.5px]">
                           {weekend.days}
                         </p>
                       </div>
