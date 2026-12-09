@@ -7,7 +7,15 @@ export default function Footer() {
           |
         </span>{' '}
         Designed and Marketed by{' '}
-        <span className="font-semibold text-[#D9B46C]">Creative Monk.</span>
+        <a
+          href="https://thecreativemonk.in/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-[2px] font-semibold text-[#D9B46C] underline-offset-4 transition-colors hover:text-[#FFF4DF] hover:underline focus-visible:ring-2 focus-visible:ring-[#D9B46C] focus-visible:outline-none"
+        >
+          Creative Monk
+        </a>
+        .
       </p>
     </footer>
   );

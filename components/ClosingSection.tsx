@@ -1,11 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 import snowyMarketPanorama from '@/src/assets/images/Snowy Christmas Market Panorama.png';
 
 export default function ClosingSection() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <section
@@ -15,6 +16,7 @@ export default function ClosingSection() {
       {/* Snowy Christmas Market Panorama merged smoothly into the burgundy footer */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+        animate={prefersReducedMotion ? { opacity: 1, y: 0 } : undefined}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.12 }}
         transition={{

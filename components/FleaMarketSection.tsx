@@ -2,13 +2,14 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { TreePine, Store, Gift, Snowflake } from 'lucide-react';
 import {
   FLEA_MARKET_CONFIG,
   FLEA_MARKET_WEEKENDS,
   type FleaMarketWeekend,
 } from '@/lib/campaign-data';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
 type WeekendStatus = 'upcoming' | 'live' | 'completed';
 
@@ -57,7 +58,7 @@ function getWeekendStatus(
 }
 
 export default function FleaMarketSection() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [imageError, setImageError] = useState(false);
 
   // Compute current Asia/Kolkata date strictly on the client to guarantee
@@ -96,6 +97,7 @@ export default function FleaMarketSection() {
             <div className="lg:sticky lg:top-24">
               <motion.div
                 initial={revealInitial}
+                animate={prefersReducedMotion ? revealAnimate : undefined}
                 whileInView={revealAnimate}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{
@@ -177,6 +179,7 @@ export default function FleaMarketSection() {
             {/* Editorial Header Block */}
             <motion.div
               initial={revealInitial}
+              animate={prefersReducedMotion ? revealAnimate : undefined}
               whileInView={revealAnimate}
               viewport={{ once: true, amount: 0.15 }}
               transition={{
@@ -207,6 +210,7 @@ export default function FleaMarketSection() {
             {/* Four Festive Weekends Schedule Block */}
             <motion.div
               initial={revealInitial}
+              animate={prefersReducedMotion ? revealAnimate : undefined}
               whileInView={revealAnimate}
               viewport={{ once: true, amount: 0.15 }}
               transition={{

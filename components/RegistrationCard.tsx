@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, type FormEvent } from 'react';
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   Gift,
   User,
@@ -20,10 +20,14 @@ import {
   Info,
   Loader2,
   ChevronDown,
+  Heart,
+  X,
 } from 'lucide-react';
 import { EVENT_CONFIG } from '@/lib/campaign-data';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 import {
   GUEST_OPTIONS,
+  INTERESTED_IN_OPTIONS,
   validateRegistrationInput,
   type RegistrationFieldErrors,
 } from '@/lib/validation';
@@ -34,6 +38,7 @@ interface SubmissionState {
   referenceId?: string;
   attendeeName?: string;
   guests?: string;
+  interestedIn?: string[];
   missingIntegration?: string;
 }
 
@@ -45,17 +50,19 @@ function generateIdempotencyKey(): string {
 }
 
 export default function RegistrationCard() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [guests, setGuests] = useState('');
   const [city, setCity] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [interestedIn, setInterestedIn] = useState<string[]>([]);
   const [website, setWebsite] = useState('');
   const [sameAsMobile, setSameAsMobile] = useState(false);
   const [showPrivacyDetails, setShowPrivacyDetails] = useState(false);
   const [guestsDropdownOpen, setGuestsDropdownOpen] = useState(false);
+  const [interestedDropdownOpen, setInterestedDropdownOpen] = useState(false);
 
   const [errors, setErrors] = useState<RegistrationFieldErrors>({});
   const [submission, setSubmission] = useState<SubmissionState>({
@@ -65,6 +72,9 @@ export default function RegistrationCard() {
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
   const inFlightRef = useRef<boolean>(false);
   const guestsContainerRef = useRef<HTMLDivElement>(null);
+  const interestedContainerRef = useRef<HTMLDivElement>(null);
+  const interestedTriggerRef = useRef<HTMLButtonElement>(null);
+  const interestedOptionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     if (!guestsDropdownOpen) return;
@@ -88,6 +98,30 @@ export default function RegistrationCard() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [guestsDropdownOpen]);
+
+  useEffect(() => {
+    if (!interestedDropdownOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        interestedContainerRef.current &&
+        !interestedContainerRef.current.contains(event.target as Node)
+      ) {
+        setInterestedDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setInterestedDropdownOpen(false);
+        interestedTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [interestedDropdownOpen]);
 
   const selectedGuestLabel =
     GUEST_OPTIONS.find((opt) => opt.value === guests)?.label ?? '';
@@ -125,6 +159,38 @@ export default function RegistrationCard() {
     }
   };
 
+  const toggleActivity = (activity: string) => {
+    setInterestedIn((prev) =>
+      prev.includes(activity)
+        ? prev.filter((item) => item !== activity)
+        : [...prev, activity]
+    );
+    if (errors.interestedIn) {
+      setErrors((p) => ({ ...p, interestedIn: undefined }));
+    }
+  };
+
+  const removeActivity = (activity: string) => {
+    setInterestedIn((prev) => prev.filter((item) => item !== activity));
+    if (errors.interestedIn) {
+      setErrors((p) => ({ ...p, interestedIn: undefined }));
+    }
+  };
+
+  const selectAllActivities = () => {
+    setInterestedIn([...INTERESTED_IN_OPTIONS]);
+    if (errors.interestedIn) {
+      setErrors((p) => ({ ...p, interestedIn: undefined }));
+    }
+  };
+
+  const clearAllActivities = () => {
+    setInterestedIn([]);
+    if (errors.interestedIn) {
+      setErrors((p) => ({ ...p, interestedIn: undefined }));
+    }
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (inFlightRef.current || submission.status === 'verified') return;
@@ -137,6 +203,7 @@ export default function RegistrationCard() {
       city,
       whatsapp: sameAsMobile ? mobile : whatsapp,
       sameAsMobile,
+      interestedIn,
     });
 
     if (!validation.valid) {
@@ -149,6 +216,8 @@ export default function RegistrationCard() {
     }
 
     setErrors({});
+    setInterestedDropdownOpen(false);
+    setGuestsDropdownOpen(false);
     inFlightRef.current = true;
     setSubmission({ status: 'submitting' });
 
@@ -164,6 +233,7 @@ export default function RegistrationCard() {
           city: validation.sanitized.city,
           whatsapp: validation.sanitized.whatsapp,
           sameAsMobile,
+          interestedIn: validation.sanitized.interestedIn,
           idempotencyKey: idempotencyKeyRef.current,
           website,
         }),
@@ -177,6 +247,9 @@ export default function RegistrationCard() {
           referenceId: data.referenceId,
           attendeeName: data.attendeeName,
           guests: data.guests,
+          interestedIn: Array.isArray(data.interestedIn)
+            ? data.interestedIn
+            : validation.sanitized.interestedIn,
           message:
             'Your complimentary Felix Plaza entry pass registration has been verified and recorded.',
         });
@@ -227,6 +300,9 @@ export default function RegistrationCard() {
     setGuests('');
     setCity('');
     setWhatsapp('');
+    setInterestedIn([]);
+    setInterestedDropdownOpen(false);
+    setGuestsDropdownOpen(false);
     setSameAsMobile(false);
     setErrors({});
     setSubmission({ status: 'idle' });
@@ -238,16 +314,17 @@ export default function RegistrationCard() {
     <motion.section
       aria-labelledby="registration-heading"
       initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      animate={prefersReducedMotion ? { opacity: 1, y: 0 } : undefined}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{
         duration: prefersReducedMotion ? 0 : 0.55,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="bg-ivory-paper relative flex h-full flex-col overflow-hidden rounded-[7px] border border-[#D9B46C]/75"
+      className="bg-ivory-paper relative flex h-full flex-col overflow-visible rounded-[7px] border border-[#D9B46C]/75"
     >
       {/* Top Form Area */}
-      <div className="relative z-10 px-6 pt-7 pb-3 sm:px-9 sm:pt-8 sm:pb-4">
+      <div className="relative z-20 px-6 pt-7 pb-3 sm:px-9 sm:pt-8 sm:pb-4">
         {/* Complimentary Entry Pass Header Badge */}
         <div className="flex justify-center">
           <div className="inline-flex items-center gap-2 rounded-[7px] border border-[#DFC18A] bg-[#F8E7C5]/90 px-4 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#780B0D] uppercase">
@@ -300,6 +377,14 @@ export default function RegistrationCard() {
               </strong>{' '}
               has been verified.
             </p>
+            {submission.interestedIn && submission.interestedIn.length > 0 && (
+              <p className="mt-2 text-xs text-[#5A4439]">
+                Interested in:{' '}
+                <span className="font-medium text-[#780B0D]">
+                  {submission.interestedIn.join(', ')}
+                </span>
+              </p>
+            )}
             {submission.referenceId && (
               <div className="mt-3 inline-block rounded-[7px] border border-[#234D39]/25 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-[#234D39] tabular-nums">
                 PASS REFERENCE: {submission.referenceId}
@@ -320,7 +405,7 @@ export default function RegistrationCard() {
             {/* Hidden anti-spam honeypot field (invisible to human visitors and screen readers) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+              className="pointer-events-none fixed -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
             >
               <label htmlFor="reg-website">Website</label>
               <input
@@ -515,10 +600,14 @@ export default function RegistrationCard() {
                     aria-controls="reg-guests-listbox"
                     aria-invalid={Boolean(errors.guests)}
                     aria-describedby={errors.guests ? 'err-guests' : undefined}
-                    onClick={() => setGuestsDropdownOpen((prev) => !prev)}
+                    onClick={() => {
+                      setInterestedDropdownOpen(false);
+                      setGuestsDropdownOpen((prev) => !prev);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                         e.preventDefault();
+                        setInterestedDropdownOpen(false);
                         if (!guestsDropdownOpen) {
                           setGuestsDropdownOpen(true);
                         } else {
@@ -618,7 +707,237 @@ export default function RegistrationCard() {
                 )}
               </div>
 
-              {/* 5. City / Location (optional) */}
+              {/* 5. Interested In (full-width multi-select activity dropdown) */}
+              <div className="sm:col-span-2">
+                <label
+                  id="reg-interested-in-label"
+                  htmlFor="reg-interested-in"
+                  className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-[0.06em] text-[#5B1C1B] uppercase"
+                >
+                  <Heart
+                    className="h-3.5 w-3.5 shrink-0 text-[#8B1114]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    INTERESTED IN{' '}
+                    <span className="font-normal tracking-normal text-[#7B6556] lowercase">
+                      (optional)
+                    </span>
+                  </span>
+                </label>
+
+                <div ref={interestedContainerRef} className="relative">
+                  <div
+                    onClick={() => {
+                      setGuestsDropdownOpen(false);
+                      setInterestedDropdownOpen((prev) => !prev);
+                    }}
+                    className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] border bg-[#FFFDF9] px-3.5 py-2 text-left text-[14px] transition-colors ${
+                      errors.interestedIn
+                        ? 'border-[#A61919] bg-[#FFF7F6]'
+                        : interestedDropdownOpen
+                          ? 'border-[#8B1114] ring-2 ring-[#D9B46C]/45'
+                          : 'border-[#DEC9A8] hover:border-[#C8AC7D]'
+                    }`}
+                  >
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                      {interestedIn.length === 0 ? (
+                        <span className="px-0.5 text-[#8E7B6D]">
+                          Select activities you are interested in
+                        </span>
+                      ) : (
+                        interestedIn.map((activity) => (
+                          <span
+                            key={activity}
+                            className="inline-flex max-w-full items-center gap-1 rounded-[5px] border border-[#D9B46C]/85 bg-[#F8E7C5]/90 px-2.5 py-1 text-[12px] leading-tight font-medium text-[#5B1C1B]"
+                          >
+                            <span className="truncate">{activity}</span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeActivity(activity);
+                              }}
+                              aria-label={`Remove ${activity}`}
+                              className="inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[3px] text-[#780B0D]/80 transition-colors hover:bg-[#780B0D] hover:text-[#FFF4DF] focus-visible:ring-2 focus-visible:ring-[#8B1114] focus-visible:outline-none"
+                            >
+                              <X className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          </span>
+                        ))
+                      )}
+                    </div>
+
+                    <button
+                      ref={interestedTriggerRef}
+                      id="reg-interested-in"
+                      type="button"
+                      role="combobox"
+                      aria-haspopup="listbox"
+                      aria-expanded={interestedDropdownOpen}
+                      aria-controls="reg-interested-in-listbox"
+                      aria-labelledby="reg-interested-in-label reg-interested-in"
+                      aria-invalid={Boolean(errors.interestedIn)}
+                      aria-describedby={
+                        errors.interestedIn ? 'err-interested-in' : undefined
+                      }
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGuestsDropdownOpen(false);
+                        setInterestedDropdownOpen((prev) => !prev);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          setGuestsDropdownOpen(false);
+                          const targetIdx =
+                            e.key === 'ArrowDown'
+                              ? 0
+                              : INTERESTED_IN_OPTIONS.length - 1;
+                          if (!interestedDropdownOpen) {
+                            setInterestedDropdownOpen(true);
+                          }
+                          requestAnimationFrame(() => {
+                            interestedOptionRefs.current[targetIdx]?.focus();
+                          });
+                        }
+                      }}
+                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[#7B6556] transition-colors hover:bg-[#F7E9CB] hover:text-[#780B0D] focus-visible:ring-2 focus-visible:ring-[#8B1114] focus-visible:outline-none"
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform duration-200 ${
+                          interestedDropdownOpen
+                            ? 'rotate-180 text-[#8B1114]'
+                            : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+
+                  {interestedDropdownOpen && (
+                    <div className="absolute top-full left-0 z-40 mt-1.5 w-full overflow-hidden rounded-[7px] border border-[#D9B46C] bg-[#FFFDF9] shadow-[0_12px_28px_rgba(68,12,14,0.2)]">
+                      {/* Select All / Clear All Action Bar */}
+                      <div className="flex items-center justify-between gap-2 border-b border-[#EAD7B6] bg-[#FAF0DC]/75 px-3.5 py-2 text-[11.5px]">
+                        <span className="font-medium text-[#6A5244] tabular-nums">
+                          {interestedIn.length} of {INTERESTED_IN_OPTIONS.length}{' '}
+                          selected
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={selectAllActivities}
+                            disabled={
+                              interestedIn.length ===
+                              INTERESTED_IN_OPTIONS.length
+                            }
+                            className="cursor-pointer font-semibold text-[#780B0D] transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-[#8B1114] focus-visible:outline-none disabled:cursor-default disabled:text-[#A49181] disabled:no-underline"
+                          >
+                            Select All
+                          </button>
+                          <span aria-hidden="true" className="text-[#C8AE82]">
+                            |
+                          </span>
+                          <button
+                            type="button"
+                            onClick={clearAllActivities}
+                            disabled={interestedIn.length === 0}
+                            className="cursor-pointer font-semibold text-[#780B0D] transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-[#8B1114] focus-visible:outline-none disabled:cursor-default disabled:text-[#A49181] disabled:no-underline"
+                          >
+                            Clear All
+                          </button>
+                        </div>
+                      </div>
+
+                      <ul
+                        id="reg-interested-in-listbox"
+                        role="listbox"
+                        aria-multiselectable="true"
+                        aria-labelledby="reg-interested-in-label"
+                        className="max-h-[256px] overflow-y-auto py-1"
+                      >
+                        {INTERESTED_IN_OPTIONS.map((activity, idx) => {
+                          const isSelected = interestedIn.includes(activity);
+                          return (
+                            <li
+                              key={activity}
+                              role="option"
+                              aria-selected={isSelected}
+                            >
+                              <button
+                                ref={(el) => {
+                                  interestedOptionRefs.current[idx] = el;
+                                }}
+                                type="button"
+                                onClick={() => toggleActivity(activity)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'ArrowDown') {
+                                    e.preventDefault();
+                                    const next =
+                                      (idx + 1) % INTERESTED_IN_OPTIONS.length;
+                                    interestedOptionRefs.current[next]?.focus();
+                                  } else if (e.key === 'ArrowUp') {
+                                    e.preventDefault();
+                                    const prev =
+                                      (idx - 1 + INTERESTED_IN_OPTIONS.length) %
+                                      INTERESTED_IN_OPTIONS.length;
+                                    interestedOptionRefs.current[prev]?.focus();
+                                  } else if (e.key === 'Home') {
+                                    e.preventDefault();
+                                    interestedOptionRefs.current[0]?.focus();
+                                  } else if (e.key === 'End') {
+                                    e.preventDefault();
+                                    interestedOptionRefs.current[
+                                      INTERESTED_IN_OPTIONS.length - 1
+                                    ]?.focus();
+                                  }
+                                }}
+                                className={`flex w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left text-[13.5px] transition-colors focus:bg-[#F7E9CB] focus:text-[#780B0D] focus:outline-none ${
+                                  isSelected
+                                    ? 'bg-[#F8EAD0]/70 font-medium text-[#780B0D] hover:bg-[#F7E9CB]'
+                                    : 'text-[#33251F] hover:bg-[#F7E9CB] hover:text-[#780B0D]'
+                                }`}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
+                                    isSelected
+                                      ? 'border-[#7D0E12] bg-[#7D0E12] text-[#FFF4DF]'
+                                      : 'border-[#C6A774] bg-white'
+                                  }`}
+                                >
+                                  {isSelected && (
+                                    <Check
+                                      className="h-3 w-3"
+                                      strokeWidth={2.5}
+                                    />
+                                  )}
+                                </span>
+                                <span className="flex-1">{activity}</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {errors.interestedIn && (
+                  <p
+                    id="err-interested-in"
+                    className="mt-1.5 flex items-center gap-1 text-[11.5px] font-medium text-[#A61919]"
+                  >
+                    <AlertCircle
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{errors.interestedIn}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* 6. City / Location (optional) */}
               <div>
                 <label
                   htmlFor="reg-city"
@@ -670,7 +989,7 @@ export default function RegistrationCard() {
                 )}
               </div>
 
-              {/* 6. WhatsApp Number + Same as mobile checkbox neatly placed below input */}
+              {/* 7. WhatsApp Number + Same as mobile checkbox neatly placed below input */}
               <div>
                 <label
                   htmlFor="reg-whatsapp"

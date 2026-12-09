@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   Gift,
   Drum,
@@ -13,6 +13,7 @@ import {
   FESTIVE_HIGHLIGHTS,
   type FestiveHighlight,
 } from '@/lib/campaign-data';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
 function HighlightIcon({ type }: { type: FestiveHighlight['icon'] }) {
   const iconClass = 'h-4 w-4 text-[#8B1114] sm:h-5 sm:w-5';
@@ -37,12 +38,13 @@ function HighlightIcon({ type }: { type: FestiveHighlight['icon'] }) {
 }
 
 export default function FestiveHighlights() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <motion.section
       aria-labelledby="festive-highlights-heading"
       initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      animate={prefersReducedMotion ? { opacity: 1, y: 0 } : undefined}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{

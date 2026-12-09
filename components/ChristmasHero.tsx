@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Snowflake } from 'lucide-react';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 import felixPlazaLogo from '@/src/assets/images/felix-plaza-logo.png';
 
 const SNOWFLAKES = [
@@ -26,7 +27,7 @@ const FAIRY_LIGHTS = [
 ];
 
 export default function ChristmasHero() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <header className="relative flex w-full flex-col justify-center overflow-hidden pt-7 pb-16 sm:pt-9 sm:pb-24 lg:pt-10 lg:pb-28">

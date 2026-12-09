@@ -357,6 +357,7 @@ export async function POST(req: NextRequest) {
         registeredAt: new Date(now).toISOString(),
         attendeeName: validation.sanitized.fullName,
         guests: validation.sanitized.guests,
+        interestedIn: validation.sanitized.interestedIn,
       },
       201
     );

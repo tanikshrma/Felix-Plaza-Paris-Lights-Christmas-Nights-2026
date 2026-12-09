@@ -1,3 +1,18 @@
+export const INTERESTED_IN_OPTIONS = [
+  'Santa & Santarina Meet & Greet',
+  'Christmas Pet Show',
+  "Santa's Merry March Parade",
+  'Elf Flash Mob',
+  'Christmas Carol Singing',
+  'A Letter to Santa',
+  'Roaming Magician',
+  'Christmas Flea Market',
+] as const;
+
+export type InterestedInOption = (typeof INTERESTED_IN_OPTIONS)[number];
+
+const ALLOWED_INTERESTED_IN_VALUES = new Set<string>(INTERESTED_IN_OPTIONS);
+
 export interface RegistrationInput {
   fullName: string;
   mobile: string;
@@ -6,6 +21,7 @@ export interface RegistrationInput {
   city?: string;
   whatsapp?: string;
   sameAsMobile?: boolean;
+  interestedIn?: string[];
   idempotencyKey?: string;
   website?: string;
 }
@@ -17,6 +33,7 @@ export interface RegistrationFieldErrors {
   guests?: string;
   city?: string;
   whatsapp?: string;
+  interestedIn?: string;
 }
 
 export interface ValidationResult {
@@ -30,6 +47,7 @@ export interface ValidationResult {
     city: string;
     whatsapp: string;
     sameAsMobile: boolean;
+    interestedIn: string[];
   };
 }
 
@@ -83,6 +101,27 @@ export function validateRegistrationInput(
   const rawWhatsapp = sameAsMobile ? mobile : String(input.whatsapp ?? '');
   const whatsapp = rawWhatsapp.trim() ? normalizeIndianMobile(rawWhatsapp) : '';
 
+  const interestedIn: string[] = [];
+  if (input.interestedIn !== undefined && input.interestedIn !== null) {
+    if (!Array.isArray(input.interestedIn)) {
+      errors.interestedIn = 'Please select valid activities.';
+    } else {
+      const seen = new Set<string>();
+      for (const item of input.interestedIn) {
+        const normalized = String(item ?? '').trim();
+        if (!normalized) continue;
+        if (!ALLOWED_INTERESTED_IN_VALUES.has(normalized)) {
+          errors.interestedIn = 'One or more selected activities are invalid.';
+          break;
+        }
+        if (!seen.has(normalized)) {
+          seen.add(normalized);
+          interestedIn.push(normalized);
+        }
+      }
+    }
+  }
+
   if (!fullName) {
     errors.fullName = 'Please enter your full name.';
   } else if (fullName.length < 2) {
@@ -128,6 +167,7 @@ export function validateRegistrationInput(
       city,
       whatsapp,
       sameAsMobile,
+      interestedIn,
     },
   };
 }

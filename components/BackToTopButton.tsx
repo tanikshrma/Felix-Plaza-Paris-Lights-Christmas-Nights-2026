@@ -1,8 +1,9 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp } from 'lucide-react';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
 const SCROLL_THRESHOLD = 220;
 
@@ -26,7 +27,7 @@ function getScrollProgressSnapshot(): number {
 }
 
 export default function BackToTopButton() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const progress = useSyncExternalStore(
     subscribeScroll,
