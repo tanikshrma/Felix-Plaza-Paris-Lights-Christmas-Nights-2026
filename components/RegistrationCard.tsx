@@ -411,7 +411,12 @@ export default function RegistrationCard() {
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            suppressHydrationWarning
+            className="space-y-5"
+          >
             {/* Hidden anti-spam honeypot field (invisible to human visitors and screen readers) */}
             <div
               aria-hidden="true"
@@ -424,6 +429,11 @@ export default function RegistrationCard() {
                 type="text"
                 tabIndex={-1}
                 autoComplete="off"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+                suppressHydrationWarning
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
               />
@@ -451,6 +461,7 @@ export default function RegistrationCard() {
                   type="text"
                   required
                   autoComplete="name"
+                  suppressHydrationWarning
                   value={fullName}
                   onChange={(e) => {
                     setFullName(e.target.value);
@@ -504,6 +515,7 @@ export default function RegistrationCard() {
                   required
                   autoComplete="tel"
                   maxLength={14}
+                  suppressHydrationWarning
                   value={mobile}
                   onChange={(e) => handleMobileChange(e.target.value)}
                   placeholder="10-digit mobile number"
@@ -552,6 +564,7 @@ export default function RegistrationCard() {
                     name="email"
                     type="email"
                     autoComplete="email"
+                    suppressHydrationWarning
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
@@ -605,6 +618,7 @@ export default function RegistrationCard() {
                     id="reg-guests"
                     type="button"
                     role="combobox"
+                    suppressHydrationWarning
                     aria-haspopup="listbox"
                     aria-expanded={guestsDropdownOpen}
                     aria-controls="reg-guests-listbox"
@@ -783,6 +797,7 @@ export default function RegistrationCard() {
                       id="reg-interested-in"
                       type="button"
                       role="combobox"
+                      suppressHydrationWarning
                       aria-haspopup="listbox"
                       aria-expanded={interestedDropdownOpen}
                       aria-controls="reg-interested-in-listbox"
@@ -970,6 +985,7 @@ export default function RegistrationCard() {
                   type="text"
                   autoComplete="address-level2"
                   maxLength={80}
+                  suppressHydrationWarning
                   value={city}
                   onChange={(e) => {
                     setCity(e.target.value);
@@ -1017,6 +1033,7 @@ export default function RegistrationCard() {
                   type="tel"
                   inputMode="numeric"
                   maxLength={14}
+                  suppressHydrationWarning
                   value={whatsapp}
                   onChange={(e) => handleWhatsappChange(e.target.value)}
                   placeholder="WhatsApp number"
@@ -1037,6 +1054,7 @@ export default function RegistrationCard() {
                   <input
                     id="reg-same-mobile"
                     type="checkbox"
+                    suppressHydrationWarning
                     checked={sameAsMobile}
                     onChange={(e) =>
                       handleSameAsMobileToggle(e.target.checked)
@@ -1108,6 +1126,7 @@ export default function RegistrationCard() {
             <button
               type="submit"
               disabled={isSubmitting}
+              suppressHydrationWarning
               className="group flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[7px] bg-[#7D0E12] px-6 py-3 text-[13.5px] font-bold tracking-[0.12em] text-[#FFF4DF] uppercase shadow-[0_6px_16px_rgba(120,11,13,0.34)] transition-all duration-200 hover:bg-[#66090C] hover:shadow-[0_8px_20px_rgba(120,11,13,0.44)] active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#D9B46C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4DF] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-75"
             >
               {isSubmitting ? (

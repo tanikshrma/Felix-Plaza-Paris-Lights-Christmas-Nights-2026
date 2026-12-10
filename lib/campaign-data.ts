@@ -19,14 +19,20 @@ export interface FestiveHighlight {
   icon: 'santa-hat' | 'paw' | 'music' | 'magic-star';
 }
 
+export interface ExperiencePerformance {
+  date: string;
+  performer: string;
+}
+
 export interface ChristmasExperience {
   id: string;
   title: string;
   shortLines: [string, string];
   image: string | StaticImageData;
   alt: string;
-  timing: string;
-  zone: string;
+  dateLabel?: string;
+  performances?: ExperiencePerformance[];
+  location?: string;
   description: string;
 }
 
@@ -79,10 +85,10 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Elf', 'Flash Mob'],
     image: festiveElvesImg,
     alt: 'Cheerful elves gathered beside a sparkling Christmas tree at Felix Plaza',
-    timing: 'Weekends, 5:30 PM & 7:30 PM',
-    zone: 'Central Atrium Tree Court',
+    dateLabel: 'Sunday, 20 December 2026',
+    location: 'Felix Plaza',
     description:
-      'High-energy surprise performances by Santa’s mischievous elves bringing upbeat Christmas choreography to the central atrium.',
+      'Enjoy an energetic Christmas flash mob featuring festive performances, cheerful music and holiday excitement.',
   },
   {
     id: 'christmas-carol-singing',
@@ -90,10 +96,19 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Christmas', 'Carol Singing'],
     image: festiveCarolersImg,
     alt: 'Festive mall Christmas carolers singing holiday harmonies beneath warm Christmas lights',
-    timing: '19th – 25th Dec, 6:00 PM',
-    zone: 'Parisian Grand Staircase',
+    performances: [
+      {
+        date: 'Monday, 21 December 2026',
+        performer: 'Excelsior American School',
+      },
+      {
+        date: 'Thursday, 24 December 2026',
+        performer: 'KIDZEE School',
+      },
+    ],
+    location: 'Felix Plaza',
     description:
-      'Live choir harmonies and classic holiday carols performed beneath sparkling Parisian garlands and warm fairy lights.',
+      'Celebrate the spirit of Christmas with beautiful festive carol performances by school choirs.',
   },
   {
     id: 'santa-santarina-meet-greet',
@@ -101,10 +116,10 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Santa & Santarina', 'Meet & Greet'],
     image: festiveSantaFamilyImg,
     alt: 'Festive Santa Claus greeting a joyful family for a Christmas portrait at Felix Plaza',
-    timing: 'Daily, 3:00 PM – 9:00 PM',
-    zone: 'Golden Eiffel Tree Lounge',
+    dateLabel: 'Friday, 25 December 2026',
+    location: 'Felix Plaza',
     description:
-      'Capture timeless holiday photographs with Santa & Santarina on their plush velvet lounge beneath our soaring golden Eiffel Christmas tree.',
+      'Meet Santa and Santarina, share festive smiles and capture memorable Christmas moments with your loved ones.',
   },
   {
     id: 'christmas-pet-show',
@@ -112,10 +127,10 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Christmas', 'Pet Show'],
     image: santasFestiveDogImg,
     alt: 'Adorable dog dressed in festive Santa holiday attire at the Felix Plaza Christmas Pet Show',
-    timing: '20th & 27th Dec, 4:00 PM',
-    zone: 'Festive Promenade Lawn',
+    dateLabel: 'Sunday, 27 December 2026',
+    location: 'Felix Plaza',
     description:
-      'Dress your furry companions in holiday sweaters and Santa hats for a cheerful ramp walk, treats, and festive keepsake portraits.',
+      'Celebrate the festive season with adorable furry companions and enjoy a joyful Christmas dog show at Felix Plaza.',
   },
   {
     id: 'santas-merry-march-parade',
@@ -123,10 +138,10 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ["Santa's Merry", 'March Parade'],
     image: festiveParadeFloatImg,
     alt: 'Festive Christmas parade float with Santa Claus and holiday performers marching through the plaza',
-    timing: '24th & 25th Dec, 6:30 PM',
-    zone: 'Main Plaza Boulevard',
+    dateLabel: 'Thursday, 24 December 2026',
+    location: 'Felix Plaza',
     description:
-      'A festive marching troupe of elves, holiday drummers, and Santa Claus spreading cheer, music, and sweet treats through the plaza.',
+      'Experience a joyful Christmas parade filled with festive characters, cheerful music and magical holiday moments.',
   },
   {
     id: 'letter-to-santa',
@@ -134,10 +149,10 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['A Letter', 'to Santa'],
     image: childSantaLetterImg,
     alt: 'Child writing a Dear Santa Christmas wish letter surrounded by festive holiday stationery and warm lights',
-    timing: 'Daily, 12:00 PM – 8:30 PM',
-    zone: 'North Pole Post Desk',
+    dateLabel: '15th – 27th December 2026',
+    location: 'Inside Felix Plaza',
     description:
-      'Children can craft illustrated holiday wish letters with festive stationery and drop them straight into Santa’s crimson postbox.',
+      'Let little ones pen their Christmas wishes and share their festive dreams through a special letter-writing activity for Santa.',
   },
   {
     id: 'roaming-magician',
@@ -145,10 +160,9 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Roaming', 'Magician'],
     image: mallMagicImg,
     alt: 'Festive magician performing close-up Christmas magic for delighted guests at Felix Plaza',
-    timing: 'Daily, 4:00 PM – 8:00 PM',
-    zone: 'All Plaza Walkways',
+    dateLabel: 'Schedule to be announced',
     description:
-      'Close-up sleight of hand, disappearing ornaments, and lighthearted illusions delighting families across every level of Felix Plaza.',
+      'Discover delightful surprises, entertaining magic tricks and moments of wonder during the festive celebrations.',
   },
 ];
 

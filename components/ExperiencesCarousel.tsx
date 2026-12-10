@@ -14,7 +14,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ChevronLeft,
   ChevronRight,
-  Clock,
+  Calendar,
   MapPin,
   X,
   ArrowUpRight,
@@ -313,20 +313,50 @@ export default function ExperiencesCarousel() {
                 </p>
 
                 <div className="mt-4 space-y-2 border-t border-[#E4CCA3] pt-3.5 text-[13px] text-[#553D31]">
-                  <p className="flex items-center gap-2">
-                    <Clock
-                      className="h-4 w-4 shrink-0 text-[#8B1114]"
-                      aria-hidden="true"
-                    />
-                    <span>{selectedExp.timing}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <MapPin
-                      className="h-4 w-4 shrink-0 text-[#8B1114]"
-                      aria-hidden="true"
-                    />
-                    <span>{selectedExp.zone}</span>
-                  </p>
+                  {selectedExp.performances &&
+                  selectedExp.performances.length > 0 ? (
+                    <div className="space-y-2.5">
+                      {selectedExp.performances.map((perf) => (
+                        <div
+                          key={`${perf.date}-${perf.performer}`}
+                          className="flex items-start gap-2"
+                        >
+                          <Calendar
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#8B1114]"
+                            aria-hidden="true"
+                          />
+                          <div className="leading-snug">
+                            <p className="font-medium text-[#33251F]">
+                              {perf.date}
+                            </p>
+                            <p className="text-[12.5px] text-[#553D31]">
+                              {perf.performer}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    selectedExp.dateLabel && (
+                      <p className="flex items-center gap-2">
+                        <Calendar
+                          className="h-4 w-4 shrink-0 text-[#8B1114]"
+                          aria-hidden="true"
+                        />
+                        <span>{selectedExp.dateLabel}</span>
+                      </p>
+                    )
+                  )}
+
+                  {selectedExp.location && (
+                    <p className="flex items-center gap-2">
+                      <MapPin
+                        className="h-4 w-4 shrink-0 text-[#8B1114]"
+                        aria-hidden="true"
+                      />
+                      <span>{selectedExp.location}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-5 flex items-center gap-3">

@@ -125,6 +125,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${cinzelDecorative.variable} ${cormorantGaramond.variable} ${dmSans.variable} ${dosis.variable}`}
+      suppressHydrationWarning
     >
       <body
         className="min-h-screen bg-[#780B0D] text-[#33251F] antialiased selection:bg-[#D9B46C]/40 selection:text-[#33251F]"
