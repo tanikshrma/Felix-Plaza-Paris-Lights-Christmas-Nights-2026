@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
+  Clock,
   MapPin,
   X,
   ArrowUpRight,
@@ -276,7 +277,7 @@ export default function ExperiencesCarousel() {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-ivory-paper relative w-full max-w-md overflow-hidden rounded-[7px] border border-[#D9B46C]"
+              className="bg-ivory-paper relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[7px] border border-[#D9B46C]"
             >
               <button
                 type="button"
@@ -313,50 +314,60 @@ export default function ExperiencesCarousel() {
                 </p>
 
                 <div className="mt-4 space-y-2 border-t border-[#E4CCA3] pt-3.5 text-[13px] text-[#553D31]">
-                  {selectedExp.performances &&
-                  selectedExp.performances.length > 0 ? (
-                    <div className="space-y-2.5">
-                      {selectedExp.performances.map((perf) => (
+                  {selectedExp.sessions && selectedExp.sessions.length > 0 ? (
+                    <div className="space-y-2">
+                      {selectedExp.sessions.map((session) => (
                         <div
-                          key={`${perf.date}-${perf.performer}`}
-                          className="flex items-start gap-2"
+                          key={`${session.date}-${session.timing}`}
+                          className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[5px] border border-[#E4CCA3]/75 bg-[#FDF6E7]/85 px-2.5 py-1.5"
                         >
-                          <Calendar
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#8B1114]"
-                            aria-hidden="true"
-                          />
-                          <div className="leading-snug">
-                            <p className="font-medium text-[#33251F]">
-                              {perf.date}
-                            </p>
-                            <p className="text-[12.5px] text-[#553D31]">
-                              {perf.performer}
-                            </p>
-                          </div>
+                          <p className="flex items-center gap-1.5 font-medium text-[#33251F]">
+                            <Calendar
+                              className="h-3.5 w-3.5 shrink-0 text-[#8B1114]"
+                              aria-hidden="true"
+                            />
+                            <span>{session.date}</span>
+                          </p>
+                          <p className="flex items-center gap-1.5 text-[#553D31]">
+                            <Clock
+                              className="h-3.5 w-3.5 shrink-0 text-[#8B1114]"
+                              aria-hidden="true"
+                            />
+                            <span>{session.timing}</span>
+                          </p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    selectedExp.dateLabel && (
-                      <p className="flex items-center gap-2">
-                        <Calendar
-                          className="h-4 w-4 shrink-0 text-[#8B1114]"
-                          aria-hidden="true"
-                        />
-                        <span>{selectedExp.dateLabel}</span>
-                      </p>
-                    )
+                    <>
+                      {selectedExp.dateLabel && (
+                        <p className="flex items-center gap-2">
+                          <Calendar
+                            className="h-4 w-4 shrink-0 text-[#8B1114]"
+                            aria-hidden="true"
+                          />
+                          <span>{selectedExp.dateLabel}</span>
+                        </p>
+                      )}
+                      {selectedExp.timingLabel && (
+                        <p className="flex items-center gap-2">
+                          <Clock
+                            className="h-4 w-4 shrink-0 text-[#8B1114]"
+                            aria-hidden="true"
+                          />
+                          <span>{selectedExp.timingLabel}</span>
+                        </p>
+                      )}
+                    </>
                   )}
 
-                  {selectedExp.location && (
-                    <p className="flex items-center gap-2">
-                      <MapPin
-                        className="h-4 w-4 shrink-0 text-[#8B1114]"
-                        aria-hidden="true"
-                      />
-                      <span>{selectedExp.location}</span>
-                    </p>
-                  )}
+                  <p className="flex items-center gap-2">
+                    <MapPin
+                      className="h-4 w-4 shrink-0 text-[#8B1114]"
+                      aria-hidden="true"
+                    />
+                    <span>{selectedExp.location}</span>
+                  </p>
                 </div>
 
                 <div className="mt-5 flex items-center gap-3">

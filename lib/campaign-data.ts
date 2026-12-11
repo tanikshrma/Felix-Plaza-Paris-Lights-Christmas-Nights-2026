@@ -19,9 +19,9 @@ export interface FestiveHighlight {
   icon: 'santa-hat' | 'paw' | 'music' | 'magic-star';
 }
 
-export interface ExperiencePerformance {
+export interface ExperienceSession {
   date: string;
-  performer: string;
+  timing: string;
 }
 
 export interface ChristmasExperience {
@@ -31,8 +31,9 @@ export interface ChristmasExperience {
   image: string | StaticImageData;
   alt: string;
   dateLabel?: string;
-  performances?: ExperiencePerformance[];
-  location?: string;
+  timingLabel?: string;
+  sessions?: ExperienceSession[];
+  location: string;
   description: string;
 }
 
@@ -86,9 +87,10 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     image: festiveElvesImg,
     alt: 'Cheerful elves gathered beside a sparkling Christmas tree at Felix Plaza',
     dateLabel: 'Sunday, 20 December 2026',
-    location: 'Felix Plaza',
+    timingLabel: '4:00 PM – 6:00 PM',
+    location: 'Felix Plaza, Sector 82A, Gurugram',
     description:
-      'Enjoy an energetic Christmas flash mob featuring festive performances, cheerful music and holiday excitement.',
+      'Enjoy an energetic Christmas flash mob featuring 10 talented artists, festive dance performances and joyful holiday entertainment.',
   },
   {
     id: 'christmas-carol-singing',
@@ -96,19 +98,11 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Christmas', 'Carol Singing'],
     image: festiveCarolersImg,
     alt: 'Festive mall Christmas carolers singing holiday harmonies beneath warm Christmas lights',
-    performances: [
-      {
-        date: 'Monday, 21 December 2026',
-        performer: 'Excelsior American School',
-      },
-      {
-        date: 'Thursday, 24 December 2026',
-        performer: 'KIDZEE School',
-      },
-    ],
-    location: 'Felix Plaza',
+    dateLabel: 'Saturday, 19 December 2026',
+    timingLabel: '5:00 PM – 7:00 PM',
+    location: 'In front of the Christmas installations, Felix Plaza',
     description:
-      'Celebrate the spirit of Christmas with beautiful festive carol performances by school choirs.',
+      'Immerse yourself in the festive spirit with a live Christmas carol performance featuring a group of 4–5 performers in front of the Christmas installations.',
   },
   {
     id: 'santa-santarina-meet-greet',
@@ -116,10 +110,19 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Santa & Santarina', 'Meet & Greet'],
     image: festiveSantaFamilyImg,
     alt: 'Festive Santa Claus greeting a joyful family for a Christmas portrait at Felix Plaza',
-    dateLabel: 'Friday, 25 December 2026',
-    location: 'Felix Plaza',
+    sessions: [
+      {
+        date: 'Friday, 18 December 2026',
+        timing: '5:00 PM – 7:00 PM',
+      },
+      {
+        date: 'Friday, 25 December 2026',
+        timing: '5:00 PM – 7:00 PM',
+      },
+    ],
+    location: 'Felix Plaza, Sector 82A, Gurugram',
     description:
-      'Meet Santa and Santarina, share festive smiles and capture memorable Christmas moments with your loved ones.',
+      'Meet international Santa and Santarina, share festive smiles and capture magical Christmas memories with your loved ones.',
   },
   {
     id: 'christmas-pet-show',
@@ -128,9 +131,10 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     image: santasFestiveDogImg,
     alt: 'Adorable dog dressed in festive Santa holiday attire at the Felix Plaza Christmas Pet Show',
     dateLabel: 'Sunday, 27 December 2026',
-    location: 'Felix Plaza',
+    timingLabel: 'To be announced',
+    location: 'Felix Plaza, Sector 82A, Gurugram',
     description:
-      'Celebrate the festive season with adorable furry companions and enjoy a joyful Christmas dog show at Felix Plaza.',
+      'Celebrate the festive season with adorable furry companions and enjoy a delightful Christmas dog show at Felix Plaza.',
   },
   {
     id: 'santas-merry-march-parade',
@@ -139,9 +143,10 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     image: festiveParadeFloatImg,
     alt: 'Festive Christmas parade float with Santa Claus and holiday performers marching through the plaza',
     dateLabel: 'Thursday, 24 December 2026',
-    location: 'Felix Plaza',
+    timingLabel: '5:00 PM – 7:00 PM',
+    location: 'Felix Plaza, Sector 82A, Gurugram',
     description:
-      'Experience a joyful Christmas parade filled with festive characters, cheerful music and magical holiday moments.',
+      'Experience a spectacular Christmas parade featuring 10 international artists, including Santa, Santarina, elves and festive soldiers, bringing holiday cheer to Felix Plaza.',
   },
   {
     id: 'letter-to-santa',
@@ -149,10 +154,11 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['A Letter', 'to Santa'],
     image: childSantaLetterImg,
     alt: 'Child writing a Dear Santa Christmas wish letter surrounded by festive holiday stationery and warm lights',
-    dateLabel: '15th – 27th December 2026',
+    dateLabel: '19th – 20th December 2026',
+    timingLabel: '2:00 PM – 8:00 PM',
     location: 'Inside Felix Plaza',
     description:
-      'Let little ones pen their Christmas wishes and share their festive dreams through a special letter-writing activity for Santa.',
+      'Let little ones write their Christmas wishes, share their festive dreams and experience the magic of sending a special letter to Santa.',
   },
   {
     id: 'roaming-magician',
@@ -160,9 +166,11 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Roaming', 'Magician'],
     image: mallMagicImg,
     alt: 'Festive magician performing close-up Christmas magic for delighted guests at Felix Plaza',
-    dateLabel: 'Schedule to be announced',
+    dateLabel: 'Thursday, 24 December 2026',
+    timingLabel: '4:00 PM – 6:00 PM',
+    location: 'Felix Plaza, Sector 82A, Gurugram',
     description:
-      'Discover delightful surprises, entertaining magic tricks and moments of wonder during the festive celebrations.',
+      'Discover captivating magic tricks, delightful surprises and moments of wonder during the Christmas celebrations.',
   },
 ];
 
