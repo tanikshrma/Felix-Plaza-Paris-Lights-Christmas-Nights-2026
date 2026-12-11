@@ -50,6 +50,9 @@ export interface ChristmasExperience {
 export interface EventDateFilter {
   id: string;
   label: string;
+  subMonth?: string;
+  subDate?: string;
+  subWeekday?: string;
 }
 
 export const EVENT_CONFIG = {
@@ -96,11 +99,11 @@ export const FESTIVE_HIGHLIGHTS: FestiveHighlight[] = [
 
 export const EVENT_DATE_FILTERS: EventDateFilter[] = [
   { id: 'all', label: 'All Events' },
-  { id: '2026-12-18', label: '18 Dec' },
-  { id: '2026-12-19', label: '19 Dec' },
-  { id: '2026-12-20', label: '20 Dec' },
-  { id: '2026-12-24', label: '24 Dec' },
-  { id: '2026-12-25', label: '25 Dec' },
+  { id: '2026-12-18', label: '18 DEC FRI', subMonth: 'DEC', subDate: '18', subWeekday: 'FRI' },
+  { id: '2026-12-19', label: '19 DEC SAT', subMonth: 'DEC', subDate: '19', subWeekday: 'SAT' },
+  { id: '2026-12-20', label: '20 DEC SUN', subMonth: 'DEC', subDate: '20', subWeekday: 'SUN' },
+  { id: '2026-12-24', label: '24 DEC THU', subMonth: 'DEC', subDate: '24', subWeekday: 'THU' },
+  { id: '2026-12-25', label: '25 DEC FRI', subMonth: 'DEC', subDate: '25', subWeekday: 'FRI' },
 ];
 
 /**

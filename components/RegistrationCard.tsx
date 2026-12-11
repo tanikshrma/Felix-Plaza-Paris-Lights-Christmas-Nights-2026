@@ -246,6 +246,16 @@ export default function RegistrationCard() {
       const data = await res.json();
 
       if (res.ok && data.ok && data.verified) {
+        if (
+          typeof window !== 'undefined' &&
+          typeof (window as Window & { fbq?: (...args: unknown[]) => void }).fbq ===
+            'function'
+        ) {
+          (window as Window & { fbq?: (...args: unknown[]) => void }).fbq!(
+            'track',
+            'CompleteRegistration'
+          );
+        }
         setSubmission({
           status: 'verified',
           referenceId: data.referenceId,

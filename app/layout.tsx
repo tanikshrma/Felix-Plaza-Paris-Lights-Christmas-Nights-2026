@@ -7,6 +7,7 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import { getSiteUrl } from '@/lib/site-url';
+import MetaPixel from '@/components/MetaPixel';
 
 const cinzelDecorative = Cinzel_Decorative({
   subsets: ['latin'],
@@ -131,6 +132,7 @@ export default function RootLayout({
         className="min-h-screen bg-[#780B0D] text-[#33251F] antialiased selection:bg-[#D9B46C]/40 selection:text-[#33251F]"
         suppressHydrationWarning
       >
+        <MetaPixel />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
