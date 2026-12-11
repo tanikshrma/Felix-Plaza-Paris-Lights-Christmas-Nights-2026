@@ -303,65 +303,79 @@ export default function ExperiencesCarousel() {
       aria-label="Christmas Experiences Gallery"
       className="relative mx-auto w-full max-w-[1280px] px-2 pt-6 pb-1 sm:px-6 sm:pt-8 sm:pb-2 lg:px-8 lg:pt-10"
     >
-      {/* Premium Christmas-Themed Calendar Navigation Header & Tabs */}
+      {/* Christmas Calendar Navigation Tabs */}
       <div className="mb-6 w-full sm:mb-8">
-        <div className="mx-auto mb-3.5 flex max-w-xs items-center justify-center gap-3 text-center sm:mb-4">
-          <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#DDB46B]/70" />
-          <span className="text-[11px] font-semibold tracking-[0.2em] text-[#DDB46B] uppercase sm:text-[12px]">
-            DECEMBER 2026
-          </span>
-          <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#DDB46B]/70" />
-        </div>
-
         <div
           role="tablist"
           aria-label="Filter Christmas events by date"
-          className="mx-auto flex w-fit max-w-full items-center gap-2 overflow-x-auto px-1 py-1 sm:flex-wrap sm:justify-center sm:gap-3"
+          className="mx-auto w-full max-w-[540px] px-1 sm:max-w-none sm:px-4"
         >
-          {EVENT_DATE_FILTERS.map((filter) => {
-            const isActive = selectedDate === filter.id;
-            const isAll = filter.id === 'all';
+          <div className="grid w-full grid-cols-6 gap-1 sm:mx-auto sm:flex sm:w-fit sm:flex-nowrap sm:items-center sm:justify-center sm:gap-3.5">
+            {EVENT_DATE_FILTERS.map((filter) => {
+              const isActive = selectedDate === filter.id;
+              const isAll = filter.id === 'all';
 
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleFilterChange(filter.id)}
-                className={`relative shrink-0 cursor-pointer rounded-[8px] border transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#DDB46B] focus-visible:outline-none ${
-                  isActive
-                    ? 'border-[#DDB46B] bg-[#07513A] shadow-[0_8px_24px_rgba(7,81,58,0.45)] ring-1 ring-[#DDB46B]/60 scale-[1.02]'
-                    : 'border-[#DDB46B]/65 bg-[#790D09] hover:border-[#DDB46B] hover:bg-[#8D130E]'
-                } ${
-                  isAll
-                    ? 'min-h-[50px] px-5 py-2.5 sm:min-h-[54px] sm:px-6'
-                    : 'min-h-[50px] px-3.5 py-1.5 sm:min-h-[54px] sm:px-4 sm:py-2'
-                }`}
-              >
-                {isAll ? (
-                  <div className="flex items-center gap-2 text-[#FFF2D5]">
-                    <Calendar className="h-4 w-4 shrink-0 text-[#DDB46B]" aria-hidden="true" />
-                    <span className="text-[13px] font-bold tracking-[0.1em] uppercase sm:text-[13.5px]">
-                      {filter.label}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center text-center text-[#FFF2D5]">
-                    <span className="text-[9.5px] font-semibold tracking-[0.14em] uppercase text-[#DDB46B] sm:text-[10px]">
-                      {filter.subMonth || 'DEC'}
-                    </span>
-                    <span className="font-serif text-[18px] leading-none font-bold tracking-[0.02em] sm:text-[20px]">
-                      {filter.subDate || filter.label.split(' ')[0]}
-                    </span>
-                    <span className="mt-0.5 text-[9.5px] font-medium tracking-[0.1em] uppercase text-[#FFF2D5]/85 sm:text-[10px]">
-                      {filter.subWeekday || filter.label.split(' ')[1] || ''}
-                    </span>
-                  </div>
-                )}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleFilterChange(filter.id)}
+                  className={`relative cursor-pointer rounded-[7px] border transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#DDB46B] focus-visible:outline-none sm:rounded-[11px] sm:shrink-0 ${
+                    isActive
+                      ? 'border-[#DDB46B] bg-[#07513A] scale-[1.02]'
+                      : 'border-[#DDB46B]/60 bg-[#790D09] hover:border-[#DDB46B] hover:bg-[#8D130E]'
+                  } ${
+                    isAll
+                      ? 'h-[52px] w-full px-0.5 py-1 xs:h-[56px] sm:h-[64px] sm:w-auto sm:px-7 sm:py-3'
+                      : 'h-[52px] w-full py-1 xs:h-[56px] sm:h-[64px] sm:w-[84px] sm:py-2'
+                  }`}
+                >
+                  {isAll ? (
+                    <>
+                      {/* Mobile 3-tier lockup matching date tabs */}
+                      <div className="flex h-full flex-col items-center justify-center text-center text-[#FFF2D5] sm:hidden">
+                        <Calendar
+                          className="h-3 w-3 shrink-0 text-[#DDB46B]"
+                          aria-hidden="true"
+                        />
+                        <span className="font-serif text-[15px] leading-tight font-bold tracking-[0.02em]">
+                          ALL
+                        </span>
+                        <span className="text-[7.5px] leading-tight font-bold tracking-[0.08em] uppercase text-[#DDB46B]">
+                          EVENTS
+                        </span>
+                      </div>
+
+                      {/* Desktop Horizontal lockup */}
+                      <div className="hidden sm:flex sm:h-full sm:items-center sm:gap-2.5 sm:text-[#FFF2D5]">
+                        <Calendar
+                          className="h-4 w-4 shrink-0 text-[#DDB46B]"
+                          aria-hidden="true"
+                        />
+                        <span className="text-[13px] font-bold tracking-[0.14em] uppercase sm:text-[14px]">
+                          {filter.label}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center text-center text-[#FFF2D5]">
+                      <span className="text-[8.5px] leading-none font-bold tracking-[0.14em] uppercase text-[#DDB46B] sm:text-[10px]">
+                        {filter.subMonth || 'DEC'}
+                      </span>
+                      <span className="font-serif text-[17px] leading-[1.1] font-bold tracking-[0.02em] xs:text-[19px] sm:text-[23px]">
+                        {filter.subDate || filter.label.split(' ')[0]}
+                      </span>
+                      <span className="text-[8px] leading-none font-bold tracking-[0.12em] uppercase text-[#FFF2D5]/90 sm:text-[9.5px]">
+                        {filter.subWeekday || filter.label.split(' ')[1] || ''}
+                      </span>
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
