@@ -10,7 +10,7 @@ import digitalPhotoBoothImg from '@/src/assets/images/digital_photo_booth_179696
 import instrumentalTrioImg from '@/src/assets/images/instrumental_trio_1796967685664.jpg';
 import emceeHostImg from '@/src/assets/images/indian_festive_emcee_host_1796969171714.jpg';
 import photoGiveawaysImg from '@/src/assets/images/indian_photo_print_giveaways_1796969173231.jpg';
-import soundLightImg from '@/src/assets/images/indian_sound_and_light_show_1796969180213.jpg';
+import treeLightingImg from '@/src/assets/images/tree_lighting_ceremony_1796967685607.jpg';
 import christmasCarnivalImg from '@/src/assets/images/christmas_carnival_plaza_1796813810122.jpg';
 import carnivalApparelImg from '@/src/assets/images/indian_carnival_apparel_1796815754439.jpg';
 import carnivalFootwearImg from '@/src/assets/images/indian_carnival_footwear_1796815755988.jpg';
@@ -182,18 +182,18 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
 
   // Slide 03
   {
-    id: 'sound-and-light',
-    title: 'Sound & Light',
-    shortLines: ['Sound & Light', 'Show'],
-    image: soundLightImg,
-    alt: 'Spectacular stage sound and architectural laser lighting show illuminating a grand Christmas tree at Felix Plaza',
+    id: 'tree-lighting-ceremony',
+    title: 'Tree Lighting Ceremony',
+    shortLines: ['Tree Lighting', 'Ceremony'],
+    image: treeLightingImg,
+    alt: 'Grand Christmas Tree Lighting Ceremony glowing with warm golden fairy lights and holiday decorations at Felix Plaza',
     dates: ['2026-12-18'],
     dateLabel: 'Friday, 18 December 2026',
     timingLabel: 'Evening celebration',
     durationLabel: '5 hours duration',
     location: 'Felix Plaza, Sector 82A, Gurugram.',
     description:
-      'Experience festive sound and lighting during the Christmas Tree Lighting Ceremony (5 hours duration).',
+      'Experience the grand Christmas Tree Lighting Ceremony with spectacular festive illuminations, Santa & Santarina, and joyful celebrations.',
     status: 'confirmed',
   },
   {

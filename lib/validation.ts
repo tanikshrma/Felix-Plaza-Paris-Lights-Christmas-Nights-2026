@@ -16,12 +16,12 @@ const ALLOWED_INTERESTED_IN_VALUES = new Set<string>(INTERESTED_IN_OPTIONS);
 export interface RegistrationInput {
   fullName: string;
   mobile: string;
-  email?: string;
+  email: string;
   guests: string;
-  city?: string;
+  city: string;
   whatsapp?: string;
   sameAsMobile?: boolean;
-  interestedIn?: string[];
+  interestedIn: string[];
   idempotencyKey?: string;
   website?: string;
 }
@@ -122,6 +122,10 @@ export function validateRegistrationInput(
     }
   }
 
+  if (!errors.interestedIn && interestedIn.length === 0) {
+    errors.interestedIn = 'Please select at least one activity you are interested in.';
+  }
+
   if (!fullName) {
     errors.fullName = 'Please enter your full name.';
   } else if (fullName.length < 2) {
@@ -137,7 +141,9 @@ export function validateRegistrationInput(
       'Enter a valid 10-digit Indian mobile number starting with 6–9.';
   }
 
-  if (email && (!EMAIL_REGEX.test(email) || email.length > 120)) {
+  if (!email) {
+    errors.email = 'Please enter your email address.';
+  } else if (!EMAIL_REGEX.test(email) || email.length > 120) {
     errors.email = 'Please enter a valid email address.';
   }
 
@@ -147,7 +153,11 @@ export function validateRegistrationInput(
     errors.guests = 'Please select a valid guest count.';
   }
 
-  if (city.length > 80) {
+  if (!city) {
+    errors.city = 'Please enter your city / location.';
+  } else if (city.length < 2) {
+    errors.city = 'City / location must be at least 2 characters.';
+  } else if (city.length > 80) {
     errors.city = 'City / location must be under 80 characters.';
   }
 

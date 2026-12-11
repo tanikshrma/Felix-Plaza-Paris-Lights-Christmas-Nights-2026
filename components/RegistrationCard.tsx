@@ -551,7 +551,7 @@ export default function RegistrationCard() {
                 )}
               </div>
 
-              {/* 3. Email Address (optional) */}
+              {/* 3. Email Address * */}
               <div>
                 <label
                   htmlFor="reg-email"
@@ -562,10 +562,7 @@ export default function RegistrationCard() {
                     aria-hidden="true"
                   />
                   <span>
-                    EMAIL ADDRESS{' '}
-                    <span className="font-normal tracking-normal text-[#7B6556] lowercase">
-                      (optional)
-                    </span>
+                    EMAIL ADDRESS <span className="text-[#A61919]">*</span>
                   </span>
                 </label>
                 <div className="relative">
@@ -573,6 +570,7 @@ export default function RegistrationCard() {
                     id="reg-email"
                     name="email"
                     type="email"
+                    required
                     autoComplete="email"
                     suppressHydrationWarning
                     value={email}
@@ -741,7 +739,7 @@ export default function RegistrationCard() {
                 )}
               </div>
 
-              {/* 5. Interested In (full-width multi-select activity dropdown) */}
+              {/* 5. Interested In * (full-width multi-select activity dropdown) */}
               <div className="sm:col-span-2">
                 <label
                   id="reg-interested-in-label"
@@ -753,10 +751,7 @@ export default function RegistrationCard() {
                     aria-hidden="true"
                   />
                   <span>
-                    INTERESTED IN{' '}
-                    <span className="font-normal tracking-normal text-[#7B6556] lowercase">
-                      (optional)
-                    </span>
+                    INTERESTED IN <span className="text-[#A61919]">*</span>
                   </span>
                 </label>
 
@@ -972,7 +967,7 @@ export default function RegistrationCard() {
                 )}
               </div>
 
-              {/* 6. City / Location (optional) */}
+              {/* 6. City / Location * */}
               <div>
                 <label
                   htmlFor="reg-city"
@@ -983,16 +978,14 @@ export default function RegistrationCard() {
                     aria-hidden="true"
                   />
                   <span>
-                    CITY / LOCATION{' '}
-                    <span className="font-normal tracking-normal text-[#7B6556] lowercase">
-                      (optional)
-                    </span>
+                    CITY / LOCATION <span className="text-[#A61919]">*</span>
                   </span>
                 </label>
                 <input
                   id="reg-city"
                   name="city"
                   type="text"
+                  required
                   autoComplete="address-level2"
                   maxLength={80}
                   suppressHydrationWarning
