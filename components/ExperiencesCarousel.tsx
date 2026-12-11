@@ -4,9 +4,11 @@ import {
   useState,
   useEffect,
   useCallback,
+  useMemo,
   useRef,
   useSyncExternalStore,
   type KeyboardEvent,
+  type PointerEvent,
   type TouchEvent,
 } from 'react';
 import Image from 'next/image';
@@ -22,6 +24,7 @@ import {
 } from 'lucide-react';
 import {
   CHRISTMAS_EXPERIENCES,
+  EVENT_DATE_FILTERS,
   type ChristmasExperience,
 } from '@/lib/campaign-data';
 import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
@@ -38,7 +41,8 @@ function getVisibleCountSnapshot(): number {
 }
 
 export default function ExperiencesCarousel() {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedDate, setSelectedDate] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [selectedExp, setSelectedExp] = useState<ChristmasExperience | null>(
     null
@@ -54,40 +58,101 @@ export default function ExperiencesCarousel() {
 
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
+  const pointerStartX = useRef<number | null>(null);
+  const didDragRef = useRef(false);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
 
-  const totalItems = CHRISTMAS_EXPERIENCES.length;
+  const filteredEvents = useMemo(() => {
+    if (selectedDate === 'all') return CHRISTMAS_EXPERIENCES;
+    return CHRISTMAS_EXPERIENCES.filter((exp) =>
+      exp.dates.includes(selectedDate)
+    );
+  }, [selectedDate]);
 
-  const maxIndex = Math.max(0, totalItems - visibleCount);
-  const safeIndex = Math.min(currentIndex, maxIndex);
+  const pages = useMemo(() => {
+    const chunked: ChristmasExperience[][] = [];
+    for (let i = 0; i < filteredEvents.length; i += visibleCount) {
+      chunked.push(filteredEvents.slice(i, i + visibleCount));
+    }
+    return chunked;
+  }, [filteredEvents, visibleCount]);
+
+  const totalPages = pages.length;
+  const safePage = Math.min(currentPage, Math.max(0, totalPages - 1));
+  const canSlide = totalPages > 1;
+
+  const handleFilterChange = (filterId: string) => {
+    setSelectedDate(filterId);
+    setCurrentPage(0);
+  };
 
   const handleNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
-  }, [maxIndex]);
+    if (totalPages <= 1) return;
+    setCurrentPage((prev) => (prev >= totalPages - 1 ? 0 : prev + 1));
+  }, [totalPages]);
 
   const handlePrev = useCallback(() => {
-    setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
-  }, [maxIndex]);
+    if (totalPages <= 1) return;
+    setCurrentPage((prev) => (prev <= 0 ? totalPages - 1 : prev - 1));
+  }, [totalPages]);
 
-  // Gentle autoplay paused on hover, focus, modal open, or reduced motion
+  const openExperienceModal = (
+    exp: ChristmasExperience,
+    triggerEl?: HTMLElement | null
+  ) => {
+    if (triggerEl) {
+      lastTriggerRef.current = triggerEl;
+    } else if (document.activeElement instanceof HTMLElement) {
+      lastTriggerRef.current = document.activeElement;
+    }
+    setSelectedExp(exp);
+  };
+
+  const closeExperienceModal = useCallback(() => {
+    setSelectedExp(null);
+    requestAnimationFrame(() => {
+      lastTriggerRef.current?.focus();
+    });
+  }, []);
+
+  // Gentle 5-second autoplay paused on hover, focus, modal open, or reduced motion
   useEffect(() => {
-    if (isPaused || selectedExp || prefersReducedMotion) return;
+    if (!canSlide || isPaused || selectedExp || prefersReducedMotion) return;
     const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
-    }, 5200);
+      setCurrentPage((prev) => (prev >= totalPages - 1 ? 0 : prev + 1));
+    }, 5000);
     return () => clearInterval(timer);
-  }, [isPaused, selectedExp, prefersReducedMotion, maxIndex]);
+  }, [canSlide, isPaused, selectedExp, prefersReducedMotion, totalPages]);
 
-  // Close detail modal on Escape
+  // Modal accessibility: background scroll lock, Escape close, and initial focus
   useEffect(() => {
     if (!selectedExp) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedExp(null);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeExperienceModal();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedExp]);
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    return () => {
+      cancelAnimationFrame(focusTimer);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedExp, closeExperienceModal]);
+
+  const handleCarouselKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!canSlide) return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       handleNext();
@@ -108,7 +173,7 @@ export default function ExperiencesCarousel() {
   };
 
   const handleTouchEnd = () => {
-    if (touchStartX.current !== null && touchEndX.current !== null) {
+    if (canSlide && touchStartX.current !== null && touchEndX.current !== null) {
       const delta = touchStartX.current - touchEndX.current;
       if (Math.abs(delta) > 40) {
         if (delta > 0) handleNext();
@@ -120,141 +185,246 @@ export default function ExperiencesCarousel() {
     setIsPaused(false);
   };
 
-  // On mobile show 1 full-width card; on tablet and desktop show 2 large cards
-  const slideWidthPercent = 100 / visibleCount;
-  const translatePercent = safeIndex * slideWidthPercent;
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !canSlide) return;
+    pointerStartX.current = e.clientX;
+    didDragRef.current = false;
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (pointerStartX.current === null) return;
+    if (Math.abs(e.clientX - pointerStartX.current) > 12) {
+      didDragRef.current = true;
+    }
+  };
+
+  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (pointerStartX.current === null) return;
+    const delta = pointerStartX.current - e.clientX;
+    pointerStartX.current = null;
+    if (canSlide && Math.abs(delta) > 45) {
+      if (delta > 0) handleNext();
+      else handlePrev();
+    }
+    requestAnimationFrame(() => {
+      didDragRef.current = false;
+    });
+  };
+
+  const handleReserveCtaClick = () => {
+    setSelectedExp(null);
+    const registerEl = document.getElementById('register');
+    if (registerEl) {
+      registerEl.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  };
+
+  const renderExperienceCard = (exp: ChristmasExperience) => (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${exp.title} (${exp.dateLabel}, ${exp.timingLabel})`}
+      onClick={(e) => {
+        if (didDragRef.current) return;
+        openExperienceModal(exp, e.currentTarget);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          openExperienceModal(exp, e.currentTarget);
+        }
+      }}
+      className="group block w-full cursor-pointer text-left select-none focus-visible:outline-none"
+    >
+      <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1">
+        {/* Scalloped Cream Card Border PNG framing the Experience Photograph */}
+        <div className="relative aspect-[3/2] w-full rounded-[7px] group-focus-visible:ring-2 group-focus-visible:ring-[#D9B46C]">
+          {/* Layer 1: Experience Photograph aligned inside transparent cutout */}
+          <div className="absolute inset-x-[5.4%] inset-y-[7.6%] z-0 overflow-hidden rounded-[7px] bg-[#3B0709]">
+            <Image
+              src={exp.image}
+              alt={exp.alt}
+              fill
+              loading="lazy"
+              draggable={false}
+              sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 560px"
+              referrerPolicy="no-referrer"
+              className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          </div>
+
+          {/* Layer 2: Scalloped Cream Card Border PNG Overlay */}
+          <Image
+            src="/assets/campaign/Scalloped Cream Card Border.png"
+            alt=""
+            fill
+            loading="lazy"
+            draggable={false}
+            aria-hidden="true"
+            sizes="(max-width: 640px) 96vw, (max-width: 1024px) 48vw, 580px"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none z-10 object-fill select-none"
+          />
+        </div>
+
+        {/* Overlapping Golden Bow Green Gift Label Plaque */}
+        <div className="relative z-20 mx-auto -mt-11 aspect-[1920/819] w-[86%] transition-transform duration-200 group-hover:scale-[1.02] sm:-mt-12 lg:-mt-14">
+          <Image
+            src="/assets/campaign/Golden Bow Green Gift Label.png"
+            alt=""
+            fill
+            loading="lazy"
+            draggable={false}
+            aria-hidden="true"
+            sizes="(max-width: 640px) 88vw, (max-width: 1024px) 44vw, 500px"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none object-contain select-none"
+          />
+          <div className="absolute inset-x-[6%] top-[38%] bottom-[8%] flex items-center justify-center text-center">
+            <h3 className="font-gift text-[22px] leading-[1.08] tracking-[0.015em] text-[#FFF4DF] sm:text-[23px] lg:text-[27px] xl:text-[30px]">
+              <span className="block font-semibold">{exp.shortLines[0]}</span>
+              <span className="block font-light tracking-[0.02em]">
+                {exp.shortLines[1]}
+              </span>
+            </h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <section
+      id="experiences"
       aria-label="Christmas Experiences Gallery"
-      aria-roledescription="carousel"
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-      className="relative mx-auto w-full max-w-[1280px] px-2 pt-6 pb-1 focus-visible:outline-none sm:px-6 sm:pt-8 sm:pb-2 lg:px-8 lg:pt-10"
+      className="relative mx-auto w-full max-w-[1280px] px-2 pt-6 pb-1 sm:px-6 sm:pt-8 sm:pb-2 lg:px-8 lg:pt-10"
     >
-      <div className="relative flex items-center">
-        {/* Previous Enlarged Circular Frosted-Glass Arrow Button on Left Center Edge */}
-        <button
-          type="button"
-          onClick={handlePrev}
-          aria-label="Previous Christmas experiences"
-          className="absolute top-[41%] left-1 z-30 inline-flex h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FFF4DF]/50 bg-[#3B0709]/34 text-[#FFF4DF] shadow-[inset_0_1px_0_rgba(255,244,223,0.4)] backdrop-blur-[5px] transition-all duration-200 hover:scale-105 hover:border-[#F2D59B]/90 hover:bg-[#3B0709]/48 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#D9B46C] focus-visible:outline-none sm:left-0 sm:h-14 sm:w-14"
-        >
-          <ChevronLeft className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.5} />
-        </button>
-
-        {/* Carousel Track Viewport */}
+      {/* Compact Date Filter Navigation */}
+      <div className="mb-4 w-full sm:mb-5">
         <div
-          className="w-full overflow-hidden pt-2 pb-1 sm:py-3"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+          role="tablist"
+          aria-label="Filter Christmas events by date"
+          className="mx-auto flex w-fit max-w-full items-center gap-2 overflow-x-auto px-1 py-1 sm:flex-wrap sm:justify-center sm:gap-2.5"
         >
+          {EVENT_DATE_FILTERS.map((filter) => {
+            const isActive = selectedDate === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleFilterChange(filter.id)}
+                className={`min-h-[40px] shrink-0 cursor-pointer rounded-[7px] border px-4 py-2 text-[13px] tracking-[0.06em] whitespace-nowrap uppercase transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#F2D59B] focus-visible:outline-none sm:px-5 sm:text-[13.5px] ${
+                  isActive
+                    ? 'border-[#F2D59B] bg-[#FFF4DF] font-bold text-[#780B0D] shadow-[0_6px_18px_rgba(24,2,3,0.35)]'
+                    : 'border-[#D9B46C]/45 bg-[#580709]/55 font-medium text-[#FFF4DF]/90 hover:border-[#F2D59B]/85 hover:bg-[#780B0D]/75 hover:text-[#FFF4DF]'
+                }`}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Two-Card Sliding Grouped Carousel */}
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Christmas Experiences Gallery"
+        tabIndex={0}
+        onKeyDown={handleCarouselKeyDown}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setIsPaused(true)}
+        onBlur={() => setIsPaused(false)}
+        className="relative mx-auto w-full max-w-[1220px] focus-visible:outline-none"
+      >
+        <div className="relative flex items-center">
+          {/* Previous Arrow Button */}
+          {canSlide && (
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous Christmas experiences"
+              className="absolute top-[37%] left-1 z-30 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FFF4DF]/50 bg-[#3B0709]/45 text-[#FFF4DF] shadow-[inset_0_1px_0_rgba(255,244,223,0.4)] backdrop-blur-[5px] transition-all duration-200 hover:scale-105 hover:border-[#F2D59B]/90 hover:bg-[#3B0709]/65 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#D9B46C] focus-visible:outline-none sm:left-0 sm:h-13 sm:w-13 lg:-left-3 lg:h-14 lg:w-14"
+            >
+              <ChevronLeft className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.5} />
+            </button>
+          )}
+
+          {/* Carousel Track Viewport */}
           <div
-            className={`flex ${
-              prefersReducedMotion
-                ? ''
-                : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
-            }`}
-            style={{
-              transform:
-                translatePercent === 0
-                  ? 'translate3d(0, 0, 0)'
-                  : `translate3d(-${translatePercent}%, 0, 0)`,
+            className="w-full overflow-hidden pt-2 pb-2"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={() => {
+              pointerStartX.current = null;
             }}
           >
-            {CHRISTMAS_EXPERIENCES.map((exp) => (
-              <div
-                key={exp.id}
-                style={{ width: `${slideWidthPercent}%` }}
-                className="shrink-0 px-1 pb-1 sm:px-2.5 sm:pb-6"
-              >
+            <div
+              className={`flex ${
+                prefersReducedMotion
+                  ? ''
+                  : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+              }`}
+              style={{
+                transform:
+                  safePage === 0
+                    ? 'translate3d(0, 0, 0)'
+                    : `translate3d(-${safePage * 100}%, 0, 0)`,
+              }}
+            >
+              {pages.map((pageEvents, pageIndex) => (
                 <div
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`View details for ${exp.title}`}
-                  onClick={() => setSelectedExp(exp)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setSelectedExp(exp);
-                    }
-                  }}
-                  className="group block w-full cursor-pointer text-left focus-visible:outline-none"
+                  key={`page-${selectedDate}-${pageIndex}`}
+                  className="w-full shrink-0 px-1 pb-2 sm:px-3 sm:pb-4"
                 >
-                  <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1">
-                    {/* Scalloped Cream Card Border PNG framing the Experience Photograph */}
-                    <div className="relative aspect-[3/2] w-full group-focus-visible:ring-2 group-focus-visible:ring-[#D9B46C]">
-                      {/* Layer 1: Experience Photograph aligned inside transparent cutout with sharp edges */}
-                      <div className="absolute inset-x-[5.4%] inset-y-[7.6%] z-0 overflow-hidden rounded-[7px] bg-[#3B0709]">
-                        <Image
-                          src={exp.image}
-                          alt={exp.alt}
-                          fill
-                          loading="lazy"
-                          sizes="(max-width: 640px) 96vw, (max-width: 1024px) 48vw, 580px"
-                          referrerPolicy="no-referrer"
-                          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-                        />
-                      </div>
-
-                      {/* Layer 2: Scalloped Cream Card Border PNG Overlay */}
-                      <Image
-                        src="/assets/campaign/Scalloped Cream Card Border.png"
-                        alt=""
-                        fill
-                        loading="lazy"
-                        aria-hidden="true"
-                        sizes="(max-width: 640px) 98vw, (max-width: 1024px) 50vw, 600px"
-                        referrerPolicy="no-referrer"
-                        className="pointer-events-none z-10 object-fill select-none"
-                      />
+                  {visibleCount === 1 ? (
+                    <div className="mx-auto w-full max-w-[440px]">
+                      {renderExperienceCard(pageEvents[0])}
                     </div>
-
-                    {/* Overlapping Golden Bow Green Gift Label Plaque */}
-                    <div className="relative z-20 mx-auto -mt-11 aspect-[1920/819] w-[86%] transition-transform duration-200 group-hover:scale-[1.02] sm:-mt-12 lg:-mt-14">
-                      <Image
-                        src="/assets/campaign/Golden Bow Green Gift Label.png"
-                        alt=""
-                        fill
-                        loading="lazy"
-                        aria-hidden="true"
-                        sizes="(max-width: 640px) 88vw, (max-width: 1024px) 44vw, 500px"
-                        referrerPolicy="no-referrer"
-                        className="pointer-events-none object-contain select-none"
-                      />
-                      <div className="absolute inset-x-[6%] top-[38%] bottom-[8%] flex items-center justify-center text-center">
-                        <h3 className="font-gift text-[22px] leading-[1.08] tracking-[0.015em] text-[#FFF4DF] sm:text-[23px] lg:text-[27px] xl:text-[30px]">
-                          <span className="block font-semibold">
-                            {exp.shortLines[0]}
-                          </span>
-                          <span className="block font-light tracking-[0.02em]">
-                            {exp.shortLines[1]}
-                          </span>
-                        </h3>
+                  ) : pageEvents.length === 1 ? (
+                    <div className="flex justify-center">
+                      <div className="w-full sm:w-[calc(50%-1rem)] xl:w-[calc(50%-1.25rem)]">
+                        {renderExperienceCard(pageEvents[0])}
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-8 xl:gap-10">
+                      {pageEvents.map((exp) => (
+                        <div key={exp.id} className="w-full">
+                          {renderExperienceCard(exp)}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Next Enlarged Circular Frosted-Glass Arrow Button on Right Center Edge */}
-        <button
-          type="button"
-          onClick={handleNext}
-          aria-label="Next Christmas experiences"
-          className="absolute top-[41%] right-1 z-30 inline-flex h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FFF4DF]/50 bg-[#3B0709]/34 text-[#FFF4DF] shadow-[inset_0_1px_0_rgba(255,244,223,0.4)] backdrop-blur-[5px] transition-all duration-200 hover:scale-105 hover:border-[#F2D59B]/90 hover:bg-[#3B0709]/48 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#D9B46C] focus-visible:outline-none sm:right-0 sm:h-14 sm:w-14"
-        >
-          <ChevronRight className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.5} />
-        </button>
+          {/* Next Arrow Button */}
+          {canSlide && (
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next Christmas experiences"
+              className="absolute top-[37%] right-1 z-30 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FFF4DF]/50 bg-[#3B0709]/45 text-[#FFF4DF] shadow-[inset_0_1px_0_rgba(255,244,223,0.4)] backdrop-blur-[5px] transition-all duration-200 hover:scale-105 hover:border-[#F2D59B]/90 hover:bg-[#3B0709]/65 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#D9B46C] focus-visible:outline-none sm:right-0 sm:h-13 sm:w-13 lg:-right-3 lg:h-14 lg:w-14"
+            >
+              <ChevronRight className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.5} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Experience Quick-View Modal */}
@@ -265,7 +435,7 @@ export default function ExperiencesCarousel() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={() => setSelectedExp(null)}
+            onClick={closeExperienceModal}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
             role="dialog"
             aria-modal="true"
@@ -280,8 +450,9 @@ export default function ExperiencesCarousel() {
               className="bg-ivory-paper relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[7px] border border-[#D9B46C]"
             >
               <button
+                ref={closeButtonRef}
                 type="button"
-                onClick={() => setSelectedExp(null)}
+                onClick={closeExperienceModal}
                 aria-label="Close experience details"
                 className="absolute top-3 right-3 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-[7px] border border-[#D9B46C]/70 bg-[#780B0D]/90 text-[#FFF4DF] transition-colors hover:bg-[#5E070A] focus-visible:ring-2 focus-visible:ring-[#FFF4DF] focus-visible:outline-none"
               >
@@ -340,24 +511,20 @@ export default function ExperiencesCarousel() {
                     </div>
                   ) : (
                     <>
-                      {selectedExp.dateLabel && (
-                        <p className="flex items-center gap-2">
-                          <Calendar
-                            className="h-4 w-4 shrink-0 text-[#8B1114]"
-                            aria-hidden="true"
-                          />
-                          <span>{selectedExp.dateLabel}</span>
-                        </p>
-                      )}
-                      {selectedExp.timingLabel && (
-                        <p className="flex items-center gap-2">
-                          <Clock
-                            className="h-4 w-4 shrink-0 text-[#8B1114]"
-                            aria-hidden="true"
-                          />
-                          <span>{selectedExp.timingLabel}</span>
-                        </p>
-                      )}
+                      <p className="flex items-center gap-2">
+                        <Calendar
+                          className="h-4 w-4 shrink-0 text-[#8B1114]"
+                          aria-hidden="true"
+                        />
+                        <span>{selectedExp.dateLabel}</span>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <Clock
+                          className="h-4 w-4 shrink-0 text-[#8B1114]"
+                          aria-hidden="true"
+                        />
+                        <span>{selectedExp.timingLabel}</span>
+                      </p>
                     </>
                   )}
 
@@ -371,14 +538,14 @@ export default function ExperiencesCarousel() {
                 </div>
 
                 <div className="mt-5 flex items-center gap-3">
-                  <a
-                    href="#register"
-                    onClick={() => setSelectedExp(null)}
-                    className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[7px] bg-[#7D0E12] px-4 py-2.5 text-xs font-bold tracking-[0.1em] text-[#FFF4DF] uppercase transition-colors hover:bg-[#66090C]"
+                  <button
+                    type="button"
+                    onClick={handleReserveCtaClick}
+                    className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-[#7D0E12] px-4 py-2.5 text-xs font-bold tracking-[0.1em] text-[#FFF4DF] uppercase transition-colors hover:bg-[#66090C] focus-visible:ring-2 focus-visible:ring-[#D9B46C] focus-visible:outline-none"
                   >
                     <span>Reserve Free Entry Pass</span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                  </button>
                 </div>
               </div>
             </motion.div>

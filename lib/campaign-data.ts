@@ -6,6 +6,11 @@ import santasFestiveDogImg from '@/src/assets/images/Santa’s Festive Dog Holid
 import festiveSantaFamilyImg from '@/src/assets/images/Festive Mall Santa Family Portrait.png';
 import childSantaLetterImg from '@/src/assets/images/Child Writing a Dear Santa Letter.png';
 import mallMagicImg from '@/src/assets/images/Mall Magic_ A Festive Christmas Performance.png';
+import digitalPhotoBoothImg from '@/src/assets/images/digital_photo_booth_1796967685747.jpg';
+import instrumentalTrioImg from '@/src/assets/images/instrumental_trio_1796967685664.jpg';
+import emceeHostImg from '@/src/assets/images/indian_festive_emcee_host_1796969171714.jpg';
+import photoGiveawaysImg from '@/src/assets/images/indian_photo_print_giveaways_1796969173231.jpg';
+import soundLightImg from '@/src/assets/images/indian_sound_and_light_show_1796969180213.jpg';
 import christmasCarnivalImg from '@/src/assets/images/christmas_carnival_plaza_1796813810122.jpg';
 import carnivalApparelImg from '@/src/assets/images/indian_carnival_apparel_1796815754439.jpg';
 import carnivalFootwearImg from '@/src/assets/images/indian_carnival_footwear_1796815755988.jpg';
@@ -30,11 +35,21 @@ export interface ChristmasExperience {
   shortLines: [string, string];
   image: string | StaticImageData;
   alt: string;
-  dateLabel?: string;
-  timingLabel?: string;
+  /** ISO date strings (YYYY-MM-DD, Asia/Kolkata) used for date filtering */
+  dates: string[];
+  dateLabel: string;
+  timingLabel: string;
+  durationLabel?: string;
+  quantityLabel?: string;
   sessions?: ExperienceSession[];
   location: string;
   description: string;
+  status: 'confirmed' | 'unconfirmed';
+}
+
+export interface EventDateFilter {
+  id: string;
+  label: string;
 }
 
 export const EVENT_CONFIG = {
@@ -79,74 +94,136 @@ export const FESTIVE_HIGHLIGHTS: FestiveHighlight[] = [
   },
 ];
 
+export const EVENT_DATE_FILTERS: EventDateFilter[] = [
+  { id: 'all', label: 'All Events' },
+  { id: '2026-12-18', label: '18 Dec' },
+  { id: '2026-12-19', label: '19 Dec' },
+  { id: '2026-12-20', label: '20 Dec' },
+  { id: '2026-12-24', label: '24 Dec' },
+  { id: '2026-12-25', label: '25 Dec' },
+];
+
+/**
+ * All 12 scheduled event entries ordered in 6 slide pairs for All Events:
+ * Slide 01: Santa & Santarina Meet & Greet (18 Dec) + Emcee
+ * Slide 02: Digital Photo Booth + Photo Print Giveaways
+ * Slide 03: Sound & Light + International Instrumental Trio
+ * Slide 04: Christmas Carol Singing (19 Dec) + A Letter to Santa (19-20 Dec)
+ * Slide 05: Elf Flash Mob (20 Dec) + Roaming Magician (24 Dec)
+ * Slide 06: Santa's Merry March Parade (24 Dec) + Santa & Santarina Meet & Greet (25 Dec)
+ */
 export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
+  // Slide 01
   {
-    id: 'elf-flash-mob',
-    title: 'Elf Flash Mob',
-    shortLines: ['Elf', 'Flash Mob'],
-    image: festiveElvesImg,
-    alt: 'Cheerful elves gathered beside a sparkling Christmas tree at Felix Plaza',
-    dateLabel: 'Sunday, 20 December 2026',
-    timingLabel: '4:00 PM – 6:00 PM',
-    location: 'Felix Plaza, Sector 82A, Gurugram',
+    id: 'santa-santarina-meet-greet-18',
+    title: 'Santa & Santarina Meet & Greet',
+    shortLines: ['Santa & Santarina', 'Meet & Greet'],
+    image: festiveSantaFamilyImg,
+    alt: 'Festive Santa Claus greeting a joyful family for a Christmas portrait at Felix Plaza',
+    dates: ['2026-12-18'],
+    dateLabel: 'Friday, 18 December 2026',
+    timingLabel: '5:00 PM – 7:00 PM',
+    durationLabel: '2 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
     description:
-      'Enjoy an energetic Christmas flash mob featuring 10 talented artists, festive dance performances and joyful holiday entertainment.',
+      'Meet Santa and Santarina, share festive smiles and capture memorable Christmas moments with your loved ones.',
+    status: 'confirmed',
   },
+  {
+    id: 'emcee',
+    title: 'Emcee',
+    shortLines: ['Emcee', 'Live Host'],
+    image: emceeHostImg,
+    alt: 'Professional event host speaking on stage with wireless microphone during Christmas celebrations at Felix Plaza',
+    dates: ['2026-12-18'],
+    dateLabel: 'Friday, 18 December 2026',
+    timingLabel: '4:00 PM – 8:00 PM',
+    durationLabel: '4 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Enjoy festive entertainment and audience engagement with a live event host.',
+    status: 'confirmed',
+  },
+
+  // Slide 02
+  {
+    id: 'digital-photo-booth',
+    title: 'Digital Photo Booth',
+    shortLines: ['Digital', 'Photo Booth'],
+    image: digitalPhotoBoothImg,
+    alt: 'Happy Indian family posing with festive Christmas props inside a warmly lit digital photo booth at Felix Plaza',
+    dates: ['2026-12-18'],
+    dateLabel: 'Friday, 18 December 2026',
+    timingLabel: '4:00 PM – 8:00 PM',
+    durationLabel: '4 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Capture special festive memories at the Christmas digital photo booth.',
+    status: 'confirmed',
+  },
+  {
+    id: 'photo-print-giveaways',
+    title: 'Photo Print Giveaways',
+    shortLines: ['Photo Print', 'Giveaways'],
+    image: photoGiveawaysImg,
+    alt: 'Stack of glossy printed Christmas photo keepsakes and polaroid festive family portraits on decorated holiday table',
+    dates: ['2026-12-18'],
+    dateLabel: 'Friday, 18 December 2026',
+    timingLabel: 'Available during event hours',
+    quantityLabel: '100 photo prints available',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Take home a printed photograph of your Christmas celebration. (100 photo prints available). Exact timing is not specified.',
+    status: 'confirmed',
+  },
+
+  // Slide 03
+  {
+    id: 'sound-and-light',
+    title: 'Sound & Light',
+    shortLines: ['Sound & Light', 'Show'],
+    image: soundLightImg,
+    alt: 'Spectacular stage sound and architectural laser lighting show illuminating a grand Christmas tree at Felix Plaza',
+    dates: ['2026-12-18'],
+    dateLabel: 'Friday, 18 December 2026',
+    timingLabel: 'Evening celebration',
+    durationLabel: '5 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Experience festive sound and lighting during the Christmas Tree Lighting Ceremony (5 hours duration).',
+    status: 'confirmed',
+  },
+  {
+    id: 'international-instrumental-trio',
+    title: 'International Instrumental Trio',
+    shortLines: ['International', 'Instrumental Trio'],
+    image: instrumentalTrioImg,
+    alt: 'Three musicians in elegant festive attire performing acoustic Christmas melodies beneath warm golden fairy lights at Felix Plaza',
+    dates: ['2026-12-18'],
+    dateLabel: 'Friday, 18 December 2026',
+    timingLabel: '4:00 PM – 6:00 PM',
+    durationLabel: '2 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Enjoy a live instrumental performance by international musicians.',
+    status: 'confirmed',
+  },
+
+  // Slide 04
   {
     id: 'christmas-carol-singing',
     title: 'Christmas Carol Singing',
     shortLines: ['Christmas', 'Carol Singing'],
     image: festiveCarolersImg,
     alt: 'Festive mall Christmas carolers singing holiday harmonies beneath warm Christmas lights',
+    dates: ['2026-12-19'],
     dateLabel: 'Saturday, 19 December 2026',
     timingLabel: '5:00 PM – 7:00 PM',
-    location: 'In front of the Christmas installations, Felix Plaza',
+    durationLabel: '2 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
     description:
-      'Immerse yourself in the festive spirit with a live Christmas carol performance featuring a group of 4–5 performers in front of the Christmas installations.',
-  },
-  {
-    id: 'santa-santarina-meet-greet',
-    title: 'Santa & Santarina Meet & Greet',
-    shortLines: ['Santa & Santarina', 'Meet & Greet'],
-    image: festiveSantaFamilyImg,
-    alt: 'Festive Santa Claus greeting a joyful family for a Christmas portrait at Felix Plaza',
-    sessions: [
-      {
-        date: 'Friday, 18 December 2026',
-        timing: '5:00 PM – 7:00 PM',
-      },
-      {
-        date: 'Friday, 25 December 2026',
-        timing: '5:00 PM – 7:00 PM',
-      },
-    ],
-    location: 'Felix Plaza, Sector 82A, Gurugram',
-    description:
-      'Meet international Santa and Santarina, share festive smiles and capture magical Christmas memories with your loved ones.',
-  },
-  {
-    id: 'christmas-pet-show',
-    title: 'Christmas Pet Show',
-    shortLines: ['Christmas', 'Pet Show'],
-    image: santasFestiveDogImg,
-    alt: 'Adorable dog dressed in festive Santa holiday attire at the Felix Plaza Christmas Pet Show',
-    dateLabel: 'Sunday, 27 December 2026',
-    timingLabel: 'To be announced',
-    location: 'Felix Plaza, Sector 82A, Gurugram',
-    description:
-      'Celebrate the festive season with adorable furry companions and enjoy a delightful Christmas dog show at Felix Plaza.',
-  },
-  {
-    id: 'santas-merry-march-parade',
-    title: "Santa's Merry March Parade",
-    shortLines: ["Santa's Merry", 'March Parade'],
-    image: festiveParadeFloatImg,
-    alt: 'Festive Christmas parade float with Santa Claus and holiday performers marching through the plaza',
-    dateLabel: 'Thursday, 24 December 2026',
-    timingLabel: '5:00 PM – 7:00 PM',
-    location: 'Felix Plaza, Sector 82A, Gurugram',
-    description:
-      'Experience a spectacular Christmas parade featuring 10 international artists, including Santa, Santarina, elves and festive soldiers, bringing holiday cheer to Felix Plaza.',
+      'Enjoy live Christmas carols performed by a group of 4–5 performers in front of the festive installations.',
+    status: 'confirmed',
   },
   {
     id: 'letter-to-santa',
@@ -154,11 +231,41 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['A Letter', 'to Santa'],
     image: childSantaLetterImg,
     alt: 'Child writing a Dear Santa Christmas wish letter surrounded by festive holiday stationery and warm lights',
-    dateLabel: '19th – 20th December 2026',
+    dates: ['2026-12-19', '2026-12-20'],
+    dateLabel: '19–20 December 2026',
     timingLabel: '2:00 PM – 8:00 PM',
-    location: 'Inside Felix Plaza',
+    durationLabel: '6 hours daily duration',
+    sessions: [
+      {
+        date: 'Saturday, 19 December 2026',
+        timing: '2:00 PM – 8:00 PM',
+      },
+      {
+        date: 'Sunday, 20 December 2026',
+        timing: '2:00 PM – 8:00 PM',
+      },
+    ],
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
     description:
-      'Let little ones write their Christmas wishes, share their festive dreams and experience the magic of sending a special letter to Santa.',
+      'Let children write their special Christmas wishes in a letter to Santa.',
+    status: 'confirmed',
+  },
+
+  // Slide 05
+  {
+    id: 'elf-flash-mob',
+    title: 'Elf Flash Mob',
+    shortLines: ['Elf', 'Flash Mob'],
+    image: festiveElvesImg,
+    alt: 'Cheerful elves gathered beside a sparkling Christmas tree at Felix Plaza',
+    dates: ['2026-12-20'],
+    dateLabel: 'Sunday, 20 December 2026',
+    timingLabel: '4:00 PM – 6:00 PM',
+    durationLabel: '2 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Enjoy an energetic festive flash mob featuring 10 artists.',
+    status: 'confirmed',
   },
   {
     id: 'roaming-magician',
@@ -166,11 +273,67 @@ export const CHRISTMAS_EXPERIENCES: ChristmasExperience[] = [
     shortLines: ['Roaming', 'Magician'],
     image: mallMagicImg,
     alt: 'Festive magician performing close-up Christmas magic for delighted guests at Felix Plaza',
+    dates: ['2026-12-24'],
     dateLabel: 'Thursday, 24 December 2026',
     timingLabel: '4:00 PM – 6:00 PM',
-    location: 'Felix Plaza, Sector 82A, Gurugram',
+    durationLabel: '2 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
     description:
-      'Discover captivating magic tricks, delightful surprises and moments of wonder during the Christmas celebrations.',
+      'Enjoy entertaining magic performances and festive surprises.',
+    status: 'confirmed',
+  },
+
+  // Slide 06
+  {
+    id: 'santas-merry-march-parade',
+    title: "Santa's Merry March Parade",
+    shortLines: ["Santa's Merry", 'March Parade'],
+    image: festiveParadeFloatImg,
+    alt: 'Festive Christmas parade float with Santa Claus and holiday performers marching through the plaza',
+    dates: ['2026-12-24'],
+    dateLabel: 'Thursday, 24 December 2026',
+    timingLabel: '5:00 PM – 7:00 PM',
+    durationLabel: '2 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Experience a festive parade featuring 10 international artists, including Santa, Santarina, elves and soldiers.',
+    status: 'confirmed',
+  },
+  {
+    id: 'santa-santarina-meet-greet-25',
+    title: 'Santa & Santarina Meet & Greet',
+    shortLines: ['Santa & Santarina', 'Meet & Greet'],
+    image: festiveSantaFamilyImg,
+    alt: 'Festive Santa Claus greeting a joyful family for a Christmas portrait at Felix Plaza',
+    dates: ['2026-12-25'],
+    dateLabel: 'Friday, 25 December 2026',
+    timingLabel: '5:00 PM – 7:00 PM',
+    durationLabel: '2 hours duration',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Celebrate Christmas Day with Santa and Santarina.',
+    status: 'confirmed',
+  },
+];
+
+/**
+ * Retained in structured project data but excluded from the public carousel
+ * until an official schedule and timing are confirmed.
+ */
+export const UNCONFIRMED_EXPERIENCES: ChristmasExperience[] = [
+  {
+    id: 'christmas-pet-show',
+    title: 'Christmas Pet Show',
+    shortLines: ['Christmas', 'Pet Show'],
+    image: santasFestiveDogImg,
+    alt: 'Adorable dog dressed in festive Santa holiday attire at the Felix Plaza Christmas Pet Show',
+    dates: [],
+    dateLabel: 'Schedule to be confirmed',
+    timingLabel: 'To be confirmed',
+    location: 'Felix Plaza, Sector 82A, Gurugram.',
+    description:
+      'Celebrate the festive season with adorable furry companions and enjoy a delightful Christmas dog show at Felix Plaza.',
+    status: 'unconfirmed',
   },
 ];
 
@@ -269,4 +432,3 @@ export const FLEA_MARKET_WEEKENDS: FleaMarketWeekend[] = [
     endDate: '2026-12-27',
   },
 ];
-
